@@ -36,7 +36,12 @@ document.getElementById("form-register").addEventListener("submit", async (e) =>
   erroDiv.textContent = "";
 
   if (response.ok) {
-    alert("Cadastro realizado com sucesso! Faça login.");
+    //alert("Cadastro realizado com sucesso! Faça login.");
+  showModal(
+    "Cadastro realizado!",
+    "Sua conta foi criada com sucesso. Você será redirecionado para a tela de login.",
+    "success"
+);
     window.location.href = "login.html";
   } else {
     let mensagens = [];

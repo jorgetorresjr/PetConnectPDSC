@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Contato - PetConnect</title>
+    <link rel="icon" type="image/png" href="../assets/image 24.png">
+    <link rel="stylesheet" href="../css/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link 
+        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+</head>
+
+
+<body>
+
+
+<header class="navbar">
+
+
+    <div class="nav-brand">
+
+        <img 
+            src="../assets/image 24.png" 
+            alt="Logo PetConnect">
+
+        <span>
+            PetConnect
+        </span>
+
+    </div>
+
+
+    <div class="nav-user-zone">
+
+        <a 
+            href="login.html" 
+            id="btnLoginHeader" 
+            class="nav-login">
+
+            Entrar
+
+        </a>
+
+    </div>
+
+
+</header>
+
+
+
+<main class="container">
+
+
+<section class="content-card fade-in">
+
+
+    <h1 class="page-title">
+        Entre em contato
+    </h1>
+
+
+    <p class="page-subtitle">
+        Nossa equipe está disponível para ajudar com dúvidas e sugestões.
+    </p>
+
+
+
+    <div class="institutional-section">
+
+
+
+        <h3 class="section-heading">
+            Suporte PetConnect
+        </h3>
+
+
+        <p>
+            Caso precise de ajuda com sua conta, serviços ou tenha
+            alguma sugestão para melhorar a plataforma, entre em contato
+            com nossa equipe.
+        </p>
+
+
+
+        <h3 class="section-heading">
+            Canais de atendimento
+        </h3>
+
+
+        <p>
+            <strong>E-mail:</strong>
+            suporte@petconnect.com
+        </p>
+
+
+        <p>
+            <strong>Atendimento:</strong>
+            Segunda a sexta-feira, das 8h às 18h.
+        </p>
+
+
+<!-- 
+        <h3 class="section-heading">
+            Envie uma mensagem
+        </h3>
+
+
+
+        <form>
+
+
+            <label>
+                Nome
+            </label>
+
+
+            <input
+                type="text"
+                placeholder="Digite seu nome">
+
+
+
+            <label>
+                E-mail
+            </label>
+
+
+            <input
+                type="email"
+                placeholder="Digite seu e-mail">
+
+
+
+            <label>
+                Mensagem
+            </label>
+
+
+            <textarea
+                placeholder="Digite sua mensagem">
+            </textarea>
+
+
+
+            <button 
+                type="submit"
+                class="btn btn-primary">
+
+                Enviar mensagem
+
+            </button>
+
+
+        </form> -->
+
+
+
+    </div>
+
+
+</section>
+
+
+</main>
+
+
+
+
+<footer>
+
+
+<div class="footer-content">
+
+
+    <div>
+
+        <p>
+            © 2026 PetConnect
+        </p>
+
+
+        <a href="terms.html">
+            Termos
+        </a>
+
+
+        <a href="privacy.html">
+            Privacidade
+        </a>
+
+
+        <a href="contact.html">
+            Contato
+        </a>
+
+
+    </div>
+
+
+</div>
+
+
+</footer>
+
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const btnLoginHeader = document.getElementById("btnLoginHeader");
+
+    const token = localStorage.getItem("token");
+
+
+    if (token && btnLoginHeader) {
+
+        btnLoginHeader.style.display = "none";
+
+    }
+
+});
+
+</script>
+
+
+</body>
+
+</html>

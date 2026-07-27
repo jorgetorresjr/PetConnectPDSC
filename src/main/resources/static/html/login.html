@@ -1,36 +1,169 @@
-﻿<!doctype html>
-<html lang="pt-br">
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login - PetConnect</title>
-  <link rel="stylesheet" href="../css/style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PetConnect</title>
+    <link rel="icon" type="image/png" href="../assets/image 24.png">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
 </head>
+
 <body>
 
-<div class="auth-container">
-  <img src="../img/Logo_PetConnect.png" alt="PetConnect" class="logo" />
-  <h1>PetConnect</h1>
-  <p class="subtitle">Acesso ao Sistema</p>
+<header class="navbar">
 
-  <form id="form-login">
-    <input type="email" id="email" placeholder="E-mail" required />
-    <input type="password" id="senha" placeholder="Senha" required />
-    
-    <p id="mensagemErro" class="hidden" style="color: var(--danger); margin-bottom: 10px; font-weight: bold;"></p>
-    
-    <button id="btnLogin" type="submit" class="btn-block">Entrar</button>
-  </form>
+    <div class="nav-brand">
+        <img src="../assets/image 24.png" alt="Logo PetConnect gato">
+        <span>PetConnect</span>
+    </div>
 
-  <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border);">
+</header>
 
-  <p style="margin-bottom: 10px;">Não possui conta?</p>
-  <a href="register.html">Cadastre-se</a>
+<main class="login-page">
+
+    <section class="auth-container fade-in">
+
+        <img
+            src="../img/Logo_PetConnect.png"
+            class="logo"
+            alt="Logo PetConnect">
+
+        <h1>Bem-vindo!</h1>
+
+        <p class="page-subtitle">
+            Entre para acessar sua conta.
+        </p>
+
+        <form id="form-login" novalidate>
+
+            <div class="input-group">
+
+                <label for="email">E-mail</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Digite seu e-mail"
+                    autocomplete="email"
+                    required>
+
+            </div>
+
+            <div class="input-group">
+
+                <label for="senha">Senha</label>
+
+                <input
+                    type="password"
+                    id="senha"
+                    placeholder="Digite sua senha"
+                    autocomplete="current-password"
+                    required>
+
+            </div>
+
+            <!-- Mensagem inline utilizada pelo auth.js -->
+
+            <p
+                id="mensagemErro"
+                class="form-message hidden"
+                aria-live="polite">
+            </p>
+
+            <button
+                class="btn btn-primary btn-block"
+                id="btnLogin"
+                type="submit">
+
+                Entrar
+
+            </button>
+
+        </form>
+
+        <div class="auth-divider">
+            <span>ou</span>
+        </div>
+
+        <a
+            href="register.html"
+            class="btn btn-secondary btn-block">
+
+            Criar uma conta
+
+        </a>
+
+    </section>
+
+</main>
+
+<footer>
+
+    <div class="footer-content">
+
+        <div>
+
+           <p>© 2026 PetConnect</p>
+            <a href="terms.html">Termos</a>
+            <a href="privacy.html">Privacidade</a>
+            <a href="contact.html">Contato</a>
+
+        </div>
+
+    </div>
+
+</footer>
+
+<!-- Modal Global -->
+
+<div
+    id="modalMessage"
+    class="modal-overlay hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle">
+
+    <div class="modal-content">
+
+        <button
+            class="close"
+            id="closeModal"
+            type="button"
+            aria-label="Fechar">
+
+            &times;
+
+        </button>
+
+        <h3 id="modalTitle">
+            Aviso
+        </h3>
+
+        <p id="modalText"></p>
+
+        <button
+            id="btnCloseModal"
+            class="btn btn-primary btn-block"
+            type="button">
+
+            OK
+
+        </button>
+
+    </div>
+
 </div>
 
 <script src="../js/auth.js"></script>
-<script>
-    setTimeout(() => { if (typeof setupLogoutButton === 'function') setupLogoutButton(); }, 500);
-</script>
+
 </body>
+
 </html>

@@ -1,4 +1,26 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+/* DESIGN SYSTEM PREMIUM 2026
+- Fonte: Open Sans/Roboto
+- Header fixo, footer institucional
+- Border-radius padrão:16px
+- Hover suave, layout responsivo
+- Temas: Admin Roxo, Tutor Azul, PetSitter Rosa
+*/
+:root{
+--radius:16px;
+--transition:.25s ease;
+}
+body{font-family:'Open Sans',Roboto,sans-serif;}
+.navbar{position:sticky;top:0;z-index:999;background:#fff;color:var(--text);border-bottom:1px solid var(--border)}
+.card,.content-card,.info-card,.form-card,.modal-content{border-radius:var(--radius)}
+button,.btn{border-radius:14px;transition:all var(--transition)}
+button:hover,.btn:hover{transform:translateY(-3px)}
+footer{background:var(--card-bg);padding:40px;border-top:1px solid var(--border)}
+body.admin-theme{--primary:#A78BFA;--secondary:#C4B5FD;--bg-page:#F5F3FF}
+body.tutor-theme{--primary:#93C5FD;--secondary:#BFDBFE;--bg-page:#EFF6FF}
+body.petsitter-theme{--primary:#F9A8D4;--secondary:#FBCFE8;--bg-page:#FDF2F8}
+
+
+/*@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');*/
 
 /* ======================================================
    ARQUITETURA DE VARIÁVEIS (Tema Padrão: Tutor Azul)
@@ -87,7 +109,7 @@ body {
 
 .nav-brand img {
     height: 38px;
-    border-radius: 8px;
+    border-radius: 2px;
 }
 
 .nav-user-zone {
@@ -343,4 +365,83 @@ input:focus, select:focus, textarea:focus {
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
+}
+
+/* Estados do modal */
+
+.popup-success{
+    border-top: 5px solid #22c55e;
+}
+
+.popup-error{
+    border-top: 5px solid #ef4444;
+}
+
+.popup-warning{
+    border-top: 5px solid #f59e0b;
+}
+
+.popup-info{
+    border-top: 5px solid var(--primary);
+}
+
+.modal-content h3{
+    margin-bottom:12px;
+}
+
+.modal-content p{
+    margin-bottom:24px;
+    color:var(--subtitle);
+}
+
+@keyframes fadeModal{
+    from{
+        opacity:0;
+    }
+    to{
+        opacity:1;
+    }
+}
+
+@keyframes scaleModal{
+    from{
+        transform:translateY(20px) scale(.95);
+        opacity:0;
+    }
+    to{
+        transform:translateY(0) scale(1);
+        opacity:1;
+    }
+}
+
+.modal-overlay{
+    animation:fadeModal .25s ease;
+}
+
+.modal-content{
+    animation:scaleModal .25s ease;
+}
+
+.form-message{
+    margin:12px 0 18px;
+    font-size:.95rem;
+    font-weight:600;
+    color:var(--danger);
+    min-height:20px;
+}
+
+.form-message.hidden{
+    display:none;
+}
+
+.nav-login {
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+}
+
+.nav-login:hover {
+    color: #dddfff;
+    text-decoration: none;
 }
