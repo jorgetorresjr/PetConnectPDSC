@@ -1,3 +1,39 @@
+/* ===========================
+   MODAL GLOBAL
+=========================== */
+
+function showModal(title, message, type = "info") {
+    const modal = document.getElementById("modalMessage");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
+    const modalContent = modal?.querySelector(".modal-content");
+
+    if (!modal || !modalTitle || !modalText) {
+        console.error("Modal não encontrado.");
+        return;
+    }
+
+    modalTitle.textContent = title;
+    modalText.textContent = message;
+
+    if (modalContent) {
+        modalContent.classList.remove(
+            "popup-success",
+            "popup-error",
+            "popup-warning",
+            "popup-info"
+        );
+
+        modalContent.classList.add(`popup-${type}`);
+    }
+
+    modal.classList.remove("hidden");
+}
+
+function closeModal() {
+    document.getElementById("modalMessage")?.classList.add("hidden");
+}
+
 document.getElementById("form-register").addEventListener("submit", async (e) => {
   e.preventDefault();
 
