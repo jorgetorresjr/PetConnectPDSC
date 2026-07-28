@@ -9,7 +9,14 @@
 </head>
 
 <body>
+<header class="navbar">
 
+    <div class="nav-brand">
+        <img src="../assets/image 24.png" alt="Logo PetConnect gato">
+        <span>PetConnect</span>
+    </div>
+
+</header>
     <nav class="navbar">
         <div class="nav-brand">
             <img src="../img/Logo_PetConnect.png" alt="Logo">
@@ -88,7 +95,7 @@
             <div id="paginacao" class="pagination-container">
 
                 <button type="button" id="btnPaginaAnterior">
-                    < </button>
+                    </button>
 
                         <span id="infoPagina"></span>
 
@@ -101,9 +108,48 @@
         </div>
     </div>
 
+    <footer>
+
+    <div class="footer-content">
+
+        <div>
+
+           <p>© 2026 PetConnect</p>
+            <a href="terms.html">Termos</a>
+            <a href="privacy.html">Privacidade</a>
+            <a href="contact.html">Contato</a>
+
+        </div>
+
+    </div>
+
+</footer>
+<!-- Modal Global -->
+
+<div id="modalMessage" class="modal-overlay hidden">
+
+    <div class="modal-content minimal-modal">
+
+        <h3 id="modalTitle"></h3>
+
+        <p id="modalText"></p>
+
+        <button
+            id="btnCloseModal"
+            class="btn">
+
+            OK
+
+        </button>
+
+    </div>
+
+</div>
+</div>
     <script src="../js/auth.js" defer></script>
     <script src="../js/petOwnerHome.js" defer></script>
 
 </body>
 
 </html>
+

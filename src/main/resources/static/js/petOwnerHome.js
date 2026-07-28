@@ -1,3 +1,61 @@
+/* ===========================
+   MODAL
+=========================== */
+
+function showModal(title, message, type = "info") {
+
+    const modal = document.getElementById("modalMessage");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
+    const modalContent = modal?.querySelector(".modal-content");
+
+    if (!modal || !modalTitle || !modalText || !modalContent) {
+        console.error("Modal não encontrado.");
+        return;
+    }
+
+    modalTitle.textContent = title;
+    modalText.textContent = message;
+
+    modalContent.classList.remove(
+        "popup-success",
+        "popup-error",
+        "popup-warning",
+        "popup-info"
+    );
+
+    modalContent.classList.add(`popup-${type}`);
+
+    modal.classList.remove("hidden");
+}
+
+function closeModal() {
+
+    document
+        .getElementById("modalMessage")
+        ?.classList.add("hidden");
+
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    document.getElementById("closeModal")
+        ?.addEventListener("click", closeModal);
+
+    document.getElementById("btnCloseModal")
+        ?.addEventListener("click", closeModal);
+
+    document.getElementById("modalMessage")
+        ?.addEventListener("click", (e) => {
+
+            if (e.target.id === "modalMessage") {
+                closeModal();
+            }
+
+        });
+
+});
+
 const token = localStorage.getItem("token");
 const itensPorPagina = 3;
 let paginaAtualHistorico = 1;
@@ -422,12 +480,26 @@ async function cancelarAgendamento(id) {
             throw new Error(msg);
         }
 
+
         await carregarHistorico();
+
+
+        showModal(
+            "Agendamento cancelado",
+            "O agendamento foi cancelado com sucesso.",
+            "success"
+        );
 
     } catch (e) {
 
         console.error(e);
-        alert(e.message);
+        //alert(e.message);
+
+        showModal(
+            "Erro",
+            e.message,
+            "error"
+        );
 
     }
 }

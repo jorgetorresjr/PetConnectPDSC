@@ -1,3 +1,42 @@
+/* ===========================
+   MODAL
+=========================== */
+
+function showModal(title, message, type = "info") {
+
+    const modal = document.getElementById("modalMessage");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
+    const modalContent = modal?.querySelector(".modal-content");
+
+    if (!modal || !modalTitle || !modalText || !modalContent) {
+        console.error("Modal não encontrado.");
+        return;
+    }
+
+    modalTitle.textContent = title;
+    modalText.textContent = message;
+
+    modalContent.classList.remove(
+        "popup-success",
+        "popup-error",
+        "popup-warning",
+        "popup-info"
+    );
+
+    modalContent.classList.add(`popup-${type}`);
+
+    modal.classList.remove("hidden");
+}
+
+function closeModal() {
+
+    document
+        .getElementById("modalMessage")
+        ?.classList.add("hidden");
+
+}
+
 function getToken() {
     return localStorage.getItem("token");
 }
@@ -57,8 +96,17 @@ async function carregarServicos() {
             headers: authHeaders()
         });
         if (res.status === 403) {
-            alert("Acesso negado. Faça login como administrador.");
-            window.location.href = "login.html";
+
+            showModal(
+                "Acesso negado",
+                "Faça login com uma conta de administrador.",
+                "error"
+            );
+
+            setTimeout(() => {
+                window.location.href = "login.html";
+            }, 2000);
+
             return;
         }
         if (!res.ok) throw new Error("Erro ao carregar serviços.");
@@ -89,6 +137,18 @@ document.addEventListener("DOMContentLoaded", () => {
         window.location.href = "login.html";
         return;
     }
+
+    document.getElementById("btnCloseModal")
+        ?.addEventListener("click", closeModal);
+
+    document.getElementById("modalMessage")
+    ?.addEventListener("click", (e) => {
+
+        if (e.target.id === "modalMessage") {
+            closeModal();
+        }
+
+    });
 
     carregarServicos();
 

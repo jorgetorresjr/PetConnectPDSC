@@ -1,37 +1,68 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Perfil do Tutor - PetConnect</title>
+
+    <link rel="icon" type="image/png" href="../assets/image 24.png">
     <link rel="stylesheet" href="../css/style.css?v=12">
 </head>
-<body>
-    <nav class="navbar">
-        <div class="nav-brand">
-            <img src="../img/Logo_PetConnect.png" alt="Logo">
-            <span>PetConnect</span>
-        </div>
-        <div class="nav-user-zone">
-            <button id="btnLogout" class="btn-danger">Sair</button>
-        </div>
-    </nav>
 
-    <div class="dashboard-container">
-        <button onclick="history.back()" class="btn-back">⬅ Voltar</button>
-        
-        <h1 class="page-title">Perfil do Tutor</h1>
-        <p class="page-subtitle">Visualize suas informações.</p>
+<body class="petsitter-theme">
 
-        <div id="perfilTutor" class="content-card">
-            <p>Carregando...</p>
+    <header class="header">
+        <div class="header-content">
+            <a href="petSitterHome.html" class="logo">
+                <img src="../assets/image 24.png" alt="PetConnect">
+                <span>PetConnect</span>
+            </a>
+
+            <button id="btnLogout" class="btn btn-danger">
+                Sair
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <button onclick="history.back()" class="btn-back">
+            Voltar
+        </button>
+
+        <section class="card">
+
+            <h2 class="mb-10">Perfil do Tutor</h2>
+            <p class="mb-25">Visualize as informações do tutor.</p>
+
+            <div id="perfilTutor">
+                <p>Carregando...</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 PetConnect. Todos os direitos reservados.</p>
+    </footer>
+
+    <!-- Modal -->
+    <div id="modalMessage" class="modal hidden">
+        <div class="modal-content popup-info">
+            <h3 id="modalTitle"></h3>
+            <p id="modalText"></p>
+
+            <button class="btn btn-primary mt-20" onclick="closeModal()">
+                OK
+            </button>
         </div>
     </div>
 
-    <script src="../js/auth.js" defer></script>
-    <script src="../js/petOwnerProfile.js" defer></script>
-    <script>
-        setTimeout(() => { if (typeof setupLogoutButton === 'function') setupLogoutButton(); }, 500);
-    </script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/petOwnerProfile.js"></script>
+
 </body>
+
 </html>

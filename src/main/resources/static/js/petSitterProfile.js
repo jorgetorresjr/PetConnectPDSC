@@ -1,3 +1,42 @@
+/* ===========================
+   MODAL
+=========================== */
+
+function showModal(title, message, type = "info") {
+
+    const modal = document.getElementById("modalMessage");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
+    const modalContent = modal?.querySelector(".modal-content");
+
+    if (!modal || !modalTitle || !modalText || !modalContent) {
+        console.error("Modal não encontrado.");
+        return;
+    }
+
+    modalTitle.textContent = title;
+    modalText.textContent = message;
+
+    modalContent.classList.remove(
+        "popup-success",
+        "popup-error",
+        "popup-warning",
+        "popup-info"
+    );
+
+    modalContent.classList.add(`popup-${type}`);
+
+    modal.classList.remove("hidden");
+}
+
+function closeModal() {
+
+    document
+        .getElementById("modalMessage")
+        ?.classList.add("hidden");
+
+}
+
 const token = localStorage.getItem("token");
 
 // Dicionário para converter o nome do serviço no ID correto para o Backend
@@ -11,6 +50,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.location.href = "login.html";
         return;
     }
+
+    document.getElementById("btnCloseModal")
+    ?.addEventListener("click", closeModal);
+
+    document.getElementById("modalMessage")
+    ?.addEventListener("click", (e) => {
+
+        if (e.target.id === "modalMessage") {
+            closeModal();
+        }
+
+    });
 
     const params = new URLSearchParams(window.location.search);
     const sitterId = params.get("id");
@@ -223,7 +274,16 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
 
             if (res.ok) {
-                alert(`Agendamento solicitado para ${sitterNameGlobal} com sucesso!`);
+                //alert(`Agendamento solicitado para ${sitterNameGlobal} com sucesso!`);
+                   showModal(
+                  "Solicitação enviada",
+                    `Seu agendamento para ${sitterNameGlobal} foi solicitado com sucesso.`,
+            "success"
+    );
+
+    setTimeout(() => {
+        window.location.href = "petOwnerHome.html";
+    }, 2000);
                 fecharModal();
                 window.location.href = "petOwnerHome.html";
             } else {
