@@ -1,51 +1,71 @@
-/* DESIGN SYSTEM PREMIUM 2026
-- Fonte: Open Sans/Roboto
-- Header fixo, footer institucional
-- Border-radius padrão:16px
-- Hover suave, layout responsivo
-- Temas: Admin Roxo, Tutor Azul, PetSitter Rosa
-*/
-:root{
---radius:16px;
---transition:.25s ease;
-}
-body{font-family:'Open Sans',Roboto,sans-serif;}
-.navbar{position:sticky;top:0;z-index:999;background:#fff;color:var(--text);border-bottom:1px solid var(--border)}
-.card,.content-card,.info-card,.form-card,.modal-content{border-radius:var(--radius)}
-button,.btn{border-radius:14px;transition:all var(--transition)}
-button:hover,.btn:hover{transform:translateY(-3px)}
-footer{background:var(--card-bg);padding:40px;border-top:1px solid var(--border)}
-body.admin-theme{--primary:#A78BFA;--secondary:#C4B5FD;--bg-page:#F5F3FF}
-body.tutor-theme{--primary:#93C5FD;--secondary:#BFDBFE;--bg-page:#EFF6FF}
-body.petsitter-theme{--primary:#F9A8D4;--secondary:#FBCFE8;--bg-page:#FDF2F8}
-
-
-/*@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');*/
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 /* ======================================================
-   ARQUITETURA DE VARIÁVEIS (Tema Padrão: Tutor Azul)
+   ARQUITETURA DE VARIÁVEIS
+   Tema padrão: Tutor (azul)
+   A cor de cada perfil agora aparece em 2 lugares:
+   1) --navbar-bg  -> navbar em tom sóbrio (sólido, sem gradiente)
+   2) --bg-page    -> fundo da página em tom pastel
+   Isso funciona como marcador visual de "qual perfil"
+   sem precisar pintar cards/botões de forma exagerada.
 ======================================================*/
 :root {
-    --primary: #2563eb;
-    --secondary: #1e40af;
-    --bg-page: #f8fafc; 
+    /* Cor de perfil — Tutor */
+    --primary: #4c8dff;
+    --primary-soft: #eaf2ff;
+    --secondary: #2f6fe0;
+    --focus-ring: rgba(76, 141, 255, 0.15);
+
+    /* Navbar sóbria e fundo pastel — Tutor (azul) */
+    --navbar-bg: #587eb4;
+    --navbar-text: #f4f8ff;
+    --bg-page: #eaf1ff;
+
+    /* Base neutra (compartilhada entre os 3 perfis) */
     --card-bg: #ffffff;
-    --text: #0f172a;    
-    --subtitle: #64748b; 
-    --border: #e2e8f0;
-    --focus-ring: rgba(37, 99, 235, 0.15);
-    --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-    --shadow-hover: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --text: #1f2328;
+    --subtitle: #636c76;
+    --border: #d0d7de;
+
+    /* Geometria */
+    --radius: 6px;
+    --radius-lg: 10px;
+
+    /* Sombra quase inexistente, estilo GitHub */
+    --shadow: 0 1px 0 rgba(31, 35, 40, 0.04);
+    --shadow-hover: 0 3px 6px rgba(31, 35, 40, 0.08);
+
+    /* Fontes */
+    --font-body: 'Roboto', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 /* ======================================================
-   TEMA AUTOMÁTICO (Pet Sitter Rosa)
+   TEMA — Pet Sitter (rosa salmão)
 ======================================================*/
 body.petsitter-theme {
-    --primary: #d946ef;
-    --secondary: #c026d3;
-    --bg-page: #fff1f2; 
-    --focus-ring: rgba(217, 70, 239, 0.15);
+    --primary: #ec6bad;
+    --primary-soft: #fdf0f7;
+    --secondary: #d94e91;
+    --focus-ring: rgba(206, 77, 143, 0.425);
+
+    --navbar-bg: #cf5bb6;
+    --navbar-text: #fdf3f1;
+    --bg-page: #fdeeec;
+}
+
+/* ======================================================
+   TEMA — Admin (lavanda)
+======================================================*/
+body.admin-theme {
+    --primary: #986fc7;
+    --primary-soft: #f2f0f8;
+    --secondary: #6f5f96;
+    --focus-ring: rgba(138, 123, 176, 0.15);
+
+    --navbar-bg: #673dc2;
+    --navbar-text: #f6f4fb;
+    --bg-page: #f1eef9;
 }
 
 /* ======================================================
@@ -61,12 +81,13 @@ body.petsitter-theme {
 .mb-40 { margin-bottom: 40px; }
 .text-right { text-align: right; }
 .flex-between { display: flex; justify-content: space-between; align-items: flex-start; }
-.price-tag { color: var(--primary); font-weight: 700; margin-top: 8px; }
+.price-tag { color: var(--primary); font-weight: 700; margin-top: 8px; font-family: var(--font-mono); }
 .hr-divider { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
 .hidden { display: none !important; }
 .flex { display: flex; }
 .gap10 { gap: 10px; }
 .wrap { flex-wrap: wrap; }
+.mono { font-family: var(--font-mono); }
 
 /* ======================================================
    RESETS E CONFIGURAÇÃO BASE
@@ -77,90 +98,117 @@ body.petsitter-theme {
     box-sizing: border-box;
 }
 
+html, body {
+    height: 100%;
+}
+
 body {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     background-color: var(--bg-page);
     color: var(--text);
     min-height: 100vh;
-    transition: background-color 0.3s ease;
+    transition: background-color 0.2s ease;
+    font-size: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Wrappers de página que já existem no site — viram a área
+   "principal" que empurra o footer para o final, sem precisar
+   mudar o HTML. */
+.dashboard-container,
+.container,
+.auth-container {
+    flex: 1 0 auto;
+    width: 100%;
 }
 
 /* ======================================================
-   NAVBAR MODERNA
+   NAVBAR — cor sóbria por perfil, sem gradiente
 ======================================================*/
 .navbar {
-    height: 70px;
-    background: linear-gradient(90deg, var(--primary), var(--secondary));
-    color: white;
+    height: 64px;
+    background: var(--navbar-bg);
+    color: var(--navbar-text);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0 40px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    padding: 0 32px;
+    box-shadow: var(--shadow-hover);
+    flex-shrink: 0;
 }
 
 .nav-brand {
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 1.3rem;
+    gap: 10px;
+    font-size: 1.05rem;
     font-weight: 700;
+    color: var(--navbar-text);
 }
 
 .nav-brand img {
-    height: 38px;
-    border-radius: 2px;
+    height: 30px;
+    border-radius: var(--radius);
 }
 
 .nav-user-zone {
     display: flex;
     align-items: center;
-    gap: 20px;
-    font-size: 0.95rem;
+    gap: 18px;
+    font-size: 0.9rem;
     font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
 }
 
 /* ======================================================
    CONTAINERS E ESTRUTURA DE LAYOUT
 ======================================================*/
-.dashboard-container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
-.container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
-.auth-container { width: 100%; max-width: 450px; margin: 80px auto; background: var(--card-bg); padding: 40px; border-radius: 16px; box-shadow: var(--shadow); text-align: center; }
-.auth-container.register-container { max-width: 650px; }
-.logo { width: 140px; margin-bottom: 20px; }
+.dashboard-container { max-width: 1200px; margin: 0 auto; padding: 32px 20px; }
+.container { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
+.auth-container {
+    width: 100%; max-width: 420px; margin: 72px auto;
+    background: var(--card-bg); padding: 36px; border-radius: var(--radius-lg);
+    border: 1px solid var(--border); box-shadow: var(--shadow); text-align: center;
+}
+.auth-container.register-container { max-width: 620px; }
+.logo { width: 120px; margin-bottom: 18px; }
 
 /* ======================================================
    TIPOGRAFIA
 ======================================================*/
-.page-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 5px; }
-.page-subtitle { color: var(--subtitle); margin-bottom: 30px; font-size: 1rem; }
-.section-heading { font-size: 1.3rem; font-weight: 600; margin-bottom: 20px; margin-top: 20px; }
+.page-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.01em; }
+.page-subtitle { color: var(--subtitle); margin-bottom: 28px; font-size: 0.95rem; }
+.section-heading {
+    font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; margin-top: 8px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
 h1, h2, h3, h4 { color: var(--text); }
-p { line-height: 1.5; }
-a { color: var(--primary); text-decoration: none; font-weight: 600; transition: color 0.2s; }
+p { line-height: 1.55; }
+a { color: var(--primary); text-decoration: none; font-weight: 500; transition: color 0.15s; }
 a:hover { text-decoration: underline; color: var(--secondary); }
 
 /* ======================================================
-   SISTEMA DE METRICAS (Dashboard)
+   SISTEMA DE MÉTRICAS (Dashboard)
 ======================================================*/
 .metrics-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 20px;
-    margin-bottom: 30px;
+    gap: 16px;
+    margin-bottom: 28px;
 }
 
 .info-card {
     background: var(--card-bg);
-    border-radius: 12px;
-    padding: 24px;
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--primary);
     box-shadow: var(--shadow);
-    border-top: 4px solid var(--primary);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .info-card:hover {
-    transform: translateY(-4px);
     box-shadow: var(--shadow-hover);
 }
 
@@ -168,153 +216,179 @@ a:hover { text-decoration: underline; color: var(--secondary); }
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.9rem;
-    color: var(--primary);
+    font-size: 0.75rem;
+    color: var(--subtitle);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.06em;
     font-weight: 700;
 }
 
 .info-card .metric-value {
-    font-size: 2.6rem;
-    margin-top: 12px;
-    font-weight: 700;
+    font-family: var(--font-mono);
+    font-size: 2.2rem;
+    margin-top: 10px;
+    font-weight: 600;
     color: var(--text);
 }
 
 /* ======================================================
-   BOTÕES E ELEMENTOS DE INTERAÇÃO
+   BOTÕES E ELEMENTOS DE INTERAÇÃO — flat, sem "lift"
 ======================================================*/
-.actions-group { display: flex; gap: 15px; margin-bottom: 35px; flex-wrap: wrap; }
+.actions-group { display: flex; gap: 12px; margin-bottom: 30px; flex-wrap: wrap; }
 
 button, .btn {
-    border: none;
+    border: 1px solid transparent;
     background-color: var(--primary);
     color: white;
-    padding: 12px 24px;
-    border-radius: 8px;
+    padding: 9px 18px;
+    border-radius: var(--radius);
     cursor: pointer;
-    font-family: inherit;
-    font-weight: 600;
-    font-size: 0.95rem;
-    transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: filter 0.15s ease, box-shadow 0.15s ease;
     display: inline-flex;
     align-items: center;
     gap: 8px;
 }
 
 button:hover, .btn:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow);
-    filter: brightness(0.95);
+    filter: brightness(0.94);
+    box-shadow: var(--shadow-hover);
 }
 
-button:active, .btn:active { transform: scale(0.98); }
+button:active, .btn:active { filter: brightness(0.88); }
 
-.btn-secondary { background: transparent; color: var(--subtitle); border: 1px solid var(--border); }
-.btn-secondary:hover { background: var(--border); color: var(--text); }
-.btn-danger, .logout { background: #ef4444; }
-.btn-danger:hover, .logout:hover { background: #dc2626; }
-.btn-back { background: transparent; border: 1px solid var(--border); color: var(--subtitle); margin-bottom: 25px; }
+.btn-secondary { background: var(--card-bg); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--bg-page); }
+.btn-danger, .logout { background: #cf3a3a; }
+.btn-danger:hover, .logout:hover { filter: brightness(0.92); }
+.btn-back { background: var(--card-bg); border: 1px solid var(--border); color: var(--subtitle); margin-bottom: 22px; }
 .btn-block { width: 100%; justify-content: center; }
 
 /* ======================================================
    INPUTS E FORMULÁRIOS
 ======================================================*/
 input, select, textarea {
-    width: 100%; padding: 12px 15px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 15px;
-    font-family: inherit; font-size: 0.95rem; background-color: #fafcff; transition: all 0.2s;
+    width: 100%; padding: 10px 13px; border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 14px;
+    font-family: var(--font-body); font-size: 0.9rem; background-color: var(--card-bg); transition: border-color 0.15s, box-shadow 0.15s;
+    color: var(--text);
 }
 
 input:focus, select:focus, textarea:focus {
-    outline: none; border-color: var(--primary); background-color: #ffffff; box-shadow: 0 0 0 3px var(--focus-ring);
+    outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-.form-card { background: var(--card-bg); padding: 40px; border-radius: 12px; box-shadow: var(--shadow); max-width: 700px; margin: 0 auto; border-top: 5px solid var(--primary); }
-.form-card label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--text); font-size: 0.95rem; }
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 15px; }
+.form-card {
+    background: var(--card-bg); padding: 32px; border-radius: var(--radius-lg);
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+    max-width: 700px; margin: 0 auto;
+}
+.form-card label { display: block; margin-bottom: 5px; font-weight: 500; color: var(--text); font-size: 0.9rem; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 
-.checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; margin-bottom: 20px; background: var(--bg-page); padding: 15px; border-radius: 8px; border: 1px solid var(--border); }
-.checkbox-grid label { display: flex; align-items: center; gap: 8px; font-weight: normal; margin: 0; cursor: pointer; }
+.checkbox-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px;
+    margin-bottom: 18px; background: var(--card-bg); padding: 14px; border-radius: var(--radius); border: 1px solid var(--border);
+}
+.checkbox-grid label { display: flex; align-items: center; gap: 8px; font-weight: 400; margin: 0; cursor: pointer; }
 .checkbox-grid input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
 
-.search-box-wrapper { background: var(--card-bg); padding: 20px; border-radius: 12px; box-shadow: var(--shadow); margin-bottom: 30px; }
-.search-controls { display: flex; gap: 12px; flex-wrap: wrap; }
-.search-controls input, .search-controls select { flex: 1; min-width: 250px; max-width: 400px; margin-bottom: 0; }
+.search-box-wrapper {
+    background: var(--card-bg); padding: 16px; border-radius: var(--radius-lg);
+    border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 24px;
+}
+.search-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+.search-controls input, .search-controls select { flex: 1; min-width: 240px; max-width: 380px; margin-bottom: 0; }
 
 /* ======================================================
    GRIDS DE CONTEÚDO E CARDS INJETADOS
 ======================================================*/
-.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-bottom: 30px; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-bottom: 28px; }
 
 .content-card, .card {
-    background: var(--card-bg); border-radius: 12px; box-shadow: var(--shadow); padding: 24px; border-top: 4px solid var(--border);
-    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; justify-content: space-between; gap: 15px; text-align: left;
+    background: var(--card-bg); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+    padding: 20px;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px; text-align: left;
 }
+.content-card:hover, .card:hover { border-color: var(--primary); box-shadow: var(--shadow-hover); }
+.content-card h4, .card h3 { font-size: 1.02rem; font-weight: 700; color: var(--text); }
+.content-card p, .card p { font-size: 0.87rem; color: var(--subtitle); line-height: 1.45; }
+
 .profile-header {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 18px;
     flex-wrap: wrap;
 }
 .profile-photo {
-    width: 160px;
-    height: 160px;
-    border-radius: 20px;
+    width: 140px;
+    height: 140px;
+    border-radius: var(--radius-lg);
     object-fit: cover;
-    border: 2px solid var(--border);
-    background-color: #f3f4f6;
+    border: 1px solid var(--border);
+    background-color: var(--card-bg);
 }
 .profile-info {
     flex: 1;
     min-width: 220px;
 }
 .profile-info p {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
-.content-card:hover, .card:hover { transform: translateY(-2px); border-top-color: var(--primary); box-shadow: var(--shadow-hover); }
-.content-card h4, .card h3 { font-size: 1.15rem; font-weight: 600; color: var(--text); }
-.content-card p, .card p { font-size: 0.9rem; color: var(--subtitle); line-height: 1.4; }
 
 /* ======================================================
-   STATUS COLORIDOS SEMÂNTICOS
+   STATUS — cores dessaturadas, estilo "label" do GitHub
 ======================================================*/
 .status-badge, .status {
-    display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+    font-family: var(--font-mono);
 }
-.status-badge.pendente, .status.pendente, .status.agendado { background: #fef3c7; color: #92400e; }
-.status-badge.aceito, .status.aceito, .status.andamento { background: #dbeafe; color: #1d4ed8; }
-.status-badge.finalizado, .status.finalizado { background: #dcfce7; color: #15803d; }
-.status-badge.recusado, .status.recusado, .status.cancelado { background: #fee2e2; color: #b91c1c; }
-.status-badge.novo { background: #e2e8f0; color: #475569; }
+.status-badge.pendente, .status.pendente, .status.agendado { background: #fdf3d8; color: #8a6a1e; }
+.status-badge.aceito, .status.aceito, .status.andamento { background: var(--primary-soft); color: var(--secondary); }
+.status-badge.finalizado, .status.finalizado { background: #e0f2e5; color: #2c7a45; }
+.status-badge.recusado, .status.recusado, .status.cancelado { background: #fce4e4; color: #b24343; }
+.status-badge.novo { background: #eceef1; color: #555e68; }
 
 /* ======================================================
-   SISTEMA DE MODAIS REVISADO
+   SISTEMA DE MODAIS
 ======================================================*/
-.modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: flex; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(4px); }
-.modal-content, .modal-card { background: var(--card-bg); padding: 35px; border-radius: 16px; width: 90%; max-width: 700px; box-shadow: var(--shadow-hover); position: relative; }
-.fechar, .close { position: absolute; right: 24px; top: 20px; font-size: 1.6rem; color: var(--subtitle); cursor: pointer; font-weight: 700; transition: color 0.2s; }
-.fechar:hover, .close:hover { color: #ef4444; }
+.modal-overlay {
+    position: fixed; inset: 0; background: rgba(31, 35, 40, 0.5);
+    display: flex; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(2px);
+}
+.modal-content, .modal-card {
+    background: var(--card-bg); padding: 30px; border-radius: var(--radius-lg);
+    width: 90%; max-width: 680px; border: 1px solid var(--border); box-shadow: var(--shadow-hover);
+    position: relative;
+}
+.fechar, .close { position: absolute; right: 20px; top: 18px; font-size: 1.4rem; color: var(--subtitle); cursor: pointer; font-weight: 600; transition: color 0.15s; }
+.fechar:hover, .close:hover { color: #cf3a3a; }
 
 .history-box {
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid #ececec;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
 }
 
 .history-title {
-    font-size: 0.95rem;
+    font-size: 0.85rem;
     font-weight: 600;
-    color: #555;
-    margin-bottom: 14px;
+    color: var(--subtitle);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
 
 .history-item {
     position: relative;
-    margin-left: 16px;
-    padding: 0 0 18px 22px;
-    color: #555;
-    font-size: 0.9rem;
+    margin-left: 14px;
+    padding: 0 0 16px 20px;
+    color: var(--text);
+    font-size: 0.87rem;
     line-height: 1.5;
 }
 
@@ -327,9 +401,9 @@ input:focus, select:focus, textarea:focus {
     position: absolute;
     left: -4px;
     top: 6px;
-    width: 10px;
-    height: 10px;
-    background: #5a6cf3;
+    width: 8px;
+    height: 8px;
+    background: var(--primary);
     border-radius: 50%;
 }
 
@@ -337,10 +411,10 @@ input:focus, select:focus, textarea:focus {
     content: "";
     position: absolute;
     left: 0;
-    top: 18px;
-    width: 2px;
+    top: 16px;
+    width: 1px;
     height: calc(100% - 10px);
-    background: #dfe4ea;
+    background: var(--border);
 }
 
 .history-item:last-child::after {
@@ -352,198 +426,64 @@ input:focus, select:focus, textarea:focus {
     align-items: center;
     justify-content: center;
     gap: 12px;
-    margin-top: 10px;
+    margin-top: 8px;
 }
 
 .page-info {
     color: var(--subtitle);
     font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
 }
 
 .pagination-controls button:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
-    transform: none;
     box-shadow: none;
 }
 
-/* Estados do modal */
-
-.popup-success{
-    border-top: 5px solid #22c55e;
-}
-
-.popup-error{
-    border-top: 5px solid #ef4444;
-}
-
-.popup-warning{
-    border-top: 5px solid #f59e0b;
-}
-
-.popup-info{
-    border-top: 5px solid var(--primary);
-}
-
-.modal-content h3{
-    margin-bottom:12px;
-}
-
-.modal-content p{
-    margin-bottom:24px;
-    color:var(--subtitle);
-}
-
-@keyframes fadeModal{
-    from{
-        opacity:0;
-    }
-    to{
-        opacity:1;
-    }
-}
-
-@keyframes scaleModal{
-    from{
-        transform:translateY(20px) scale(.95);
-        opacity:0;
-    }
-    to{
-        transform:translateY(0) scale(1);
-        opacity:1;
-    }
-}
-
-.modal-overlay{
-    animation:fadeModal .25s ease;
-}
-
-.modal-content{
-    animation:scaleModal .25s ease;
-}
-
-.form-message{
-    margin:12px 0 18px;
-    font-size:.95rem;
-    font-weight:600;
-    color:var(--danger);
-    min-height:20px;
-}
-
-.form-message.hidden{
-    display:none;
-}
-
-.nav-login {
-    color: white;
-    font-weight: 600;
-    text-decoration: none;
-    transition: opacity 0.2s ease;
-}
-
-.nav-login:hover {
-    color: #dddfff;
-    text-decoration: none;
-}
-
-.minimal-modal{
-
-    width:420px;
-    max-width:92%;
-
-    padding:32px;
-
-    border-radius:16px;
-
-    background:#fff;
-
-    box-shadow:0 20px 60px rgba(15,23,42,.12);
-
-    text-align:center;
-
-    animation:scaleModal .18s ease;
-
-}
-
-.minimal-modal h3{
-
-    font-size:1.3rem;
-
-    margin-bottom:12px;
-
-    color:var(--text);
-
-}
-
-.minimal-modal p{
-
-    color:var(--subtitle);
-
-    line-height:1.6;
-
-    margin-bottom:28px;
-
-}
-
-.minimal-modal button{
-
-    min-width:120px;
-
-}
-.modal-content .btn {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    width: 100%;
-    min-height: 46px;
-
-    text-align: center;
-    padding: 12px 24px;
-}
-
-.form-message {
-    margin-top: 10px;
-    white-space: pre-line;
-}
-
-.error-message {
-    color: var(--danger);
-}
-
-footer {
-    padding: 20px 0;
-}
-
-.footer-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
+/* ======================================================
+   FOOTER — fixo no rodapé, links centralizados
+   (cobre tanto <footer> semântico quanto class="footer")
+======================================================*/
+footer, .footer {
+    flex-shrink: 0;
+    background: var(--card-bg);
+    border-top: 1px solid var(--border);
+    padding: 24px 20px;
     text-align: center;
 }
 
-.footer-brand {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-
-.footer-logo {
-    height: 30px;
-    width: auto;
-    display: block;
-}
-
-.footer-links {
+footer .footer-links,
+.footer .footer-links,
+footer nav,
+.footer nav {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 20px;
+    gap: 22px;
     flex-wrap: wrap;
+    margin-bottom: 8px;
 }
 
-.footer-links a {
+footer a,
+.footer a {
+    color: var(--subtitle);
+    font-size: 0.85rem;
+    font-weight: 500;
     text-decoration: none;
+}
+
+footer a:hover,
+.footer a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+footer p,
+.footer p,
+.footer-copy {
+    color: var(--subtitle);
+    font-size: 0.78rem;
+    text-align: center;
 }

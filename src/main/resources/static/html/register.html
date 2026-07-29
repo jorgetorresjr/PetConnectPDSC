@@ -15,19 +15,9 @@
 </head>
 
 <body>
-    <header class="navbar">
 
-        <div class="nav-brand">
+    <site-navbar base="../"></site-navbar>
 
-            <img src="../assets/image 24.png" alt="Logo PetConnect">
-
-            <span>
-                PetConnect
-            </span>
-
-        </div>
-
-    </header>
     <div class="auth-container register-container">
 
         <img src="../img/Logo_PetConnect.png" alt="Logo PetConnect" class="logo">
@@ -109,13 +99,11 @@
 
             </select>
 
-<div
-    id="register-errors"
-    class="form-message error-message hidden"
-    aria-live="polite">
-</div>
-
-
+            <div
+                id="register-errors"
+                class="form-message error-message hidden"
+                aria-live="polite">
+            </div>
 
             <button id="btnRegister" type="submit" class="btn btn-primary btn-block">
 
@@ -153,27 +141,9 @@
 
     </div>
 
-<footer>
-    <div class="footer-content">
+    <site-footer></site-footer>
 
-        <div class="footer-brand">
-            <img
-                src="../assets/image 25.png"
-                alt="Logo PetConnect"
-                class="footer-logo">
-
-            <span>© 2026 PetConnect</span>
-        </div>
-
-        <div class="footer-links">
-            <a href="terms.html">Termos</a>
-            <a href="privacy.html">Privacidade</a>
-            <a href="contact.html">Contato</a>
-        </div>
-
-    </div>
-</footer>
-
+    <script src="../js/components.js"></script>
     <script src="../js/register.js"></script>
 
     <script>
