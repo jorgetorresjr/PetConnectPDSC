@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (petId) {
         if (pageTitle) pageTitle.textContent = "Editar Pet";
-        if (submitButton) submitButton.textContent = "Salvar Alterações";
+        if (submitButton) submitButton.textContent = "Salvar";
 
         try {
             const response = await fetch(`${BASE_URL}/pets/${petId}`, {
@@ -198,7 +198,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const traducaoCampos = {
                     "nome": "Nome",
                     "especie": "Espécie",
-                    "raca": "Raça",
+                    "raca": "Porte",
                     "idade": "Idade",
                     "observacoes": "Observações",
                     "ownerId": "Proprietário"

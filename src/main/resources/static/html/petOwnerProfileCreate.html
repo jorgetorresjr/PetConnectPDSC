@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Meu Perfil - PetConnect</title>
-<link rel="icon" type="image/png" href="../assets/image 24.png">
+    <link rel="icon" type="image/png" href="../assets/image 24.png">
     <link rel="stylesheet" href="../css/style.css?v=12">
 </head>
 
@@ -30,61 +30,35 @@
                 Atualize suas informações.
             </p>
 
-          <form id="petOwnerProfileForm" enctype="multipart/form-data">
+            <form id="petOwnerProfileForm" enctype="multipart/form-data">
 
-    <label for="name">Nome</label>
-    <input
-        type="text"
-        id="name"
-        name="name"
-        required
-        minlength="3"
-        maxlength="100"
-        pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s]+"
-        title="Informe apenas letras e espaços.">
+                <label for="name">Nome</label>
+                <input type="text" id="name" name="name" required minlength="3" maxlength="100"
+                    pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s]+" title="Informe apenas letras e espaços.">
 
-    <label for="email">Email</label>
-    <input
-        type="email"
-        id="email"
-        readonly>
+                <label for="email">Email</label>
+                <input type="email" id="email" readonly>
 
-    <label for="phone">Telefone</label>
-    <input
-        type="tel"
-        id="phone"
-        name="phone"
-        inputmode="numeric"
-        maxlength="11"
-        pattern="[0-9]{10,11}"
-        placeholder="81999999999"
-        title="Informe apenas números.">
+                <label for="phone">Telefone</label>
+                <input type="tel" id="phone" name="phone" inputmode="numeric" maxlength="11" pattern="[0-9]{10,11}"
+                    placeholder="81999999999" title="Informe apenas números.">
 
-    <label for="photo">Foto de perfil</label>
-    <input
-        type="file"
-        id="photo"
-        name="photo"
-        accept="image/*">
+                <label for="photo">Foto de perfil</label>
+                <input type="file" id="photo" name="photo" accept="image/*">
 
-    <p id="photoError"
-       class="page-subtitle"
-       style="display:none;color:var(--danger);margin-top:10px;">
-    </p>
+                <p id="photoError" class="page-subtitle" style="display:none;color:var(--danger);margin-top:10px;">
+                </p>
 
-    <div style="text-align:center;margin-top:20px;">
-        <img
-            id="preview"
-            src="../assets/image.png"
-            alt="Foto do perfil"
-            style="width:140px;height:140px;border-radius:50%;object-fit:cover;border:2px solid #ddd;">
-    </div>
+                <div style="text-align:center;margin-top:20px;">
+                    <img id="preview" src="../assets/image.png" alt="Foto do perfil"
+                        style="width:140px;height:140px;border-radius:50%;object-fit:cover;border:2px solid #ddd;">
+                </div>
 
-    <button type="submit" class="btn-block mt-20">
-        Salvar
-    </button>
+                <button type="submit" class="btn-block mt-20">
+                    Salvar
+                </button>
 
-</form>
+            </form>
 
         </section>
 
