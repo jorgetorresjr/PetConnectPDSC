@@ -243,10 +243,10 @@ document.addEventListener('DOMContentLoaded', async function () {
         document.getElementById('buscaSitter').value = '';
     });
 
-    const modalHistorico = document.getElementById('modalHistorico');
-
-    document.getElementById('btnAbrirHistorico')?.addEventListener('click', () => {
-        modalHistorico.classList.remove('hidden');
+   
+  document.getElementById("btnAbrirHistorico")
+    ?.addEventListener("click", () => {
+        window.location.href = "petOwnerAppointmentHistory.html";
     });
 
     document.getElementById('fecharModalHistorico')?.addEventListener('click', () => {
@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     await verificarPerfil();
     carregarPets();
     carregarSitters();
-    carregarHistorico();
+   
 });
 
 /* ===========================

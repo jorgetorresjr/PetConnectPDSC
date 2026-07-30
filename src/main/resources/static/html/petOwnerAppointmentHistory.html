@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Histórico de Agendamentos - PetConnect</title>
+
+    <link rel="icon"
+          type="image/png"
+          href="../assets/image 24.png">
+
+    <link rel="stylesheet"
+          href="../css/style.css?v=12">
+</head>
+
+<body class="petowner-theme">
+
+    <site-navbar base="../"></site-navbar>
+
+    <main class="dashboard-container">
+
+        <button
+            onclick="history.back()"
+            class="btn-back">
+
+            Voltar
+
+        </button>
+
+        <section class="dashboard-section">
+
+            <div class="flex-between mb-20">
+
+                <div>
+
+                    <h1 class="page-title">
+                        Histórico de Agendamentos
+                    </h1>
+
+                    <p class="page-subtitle">
+                        Consulte todos os seus agendamentos e acompanhe o andamento dos serviços.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <hr class="hr-divider">
+
+            <p
+                id="historicoMsg"
+                class="page-subtitle">
+
+                Carregando...
+
+            </p>
+
+            <div
+                id="historicoLista"
+                class="card-grid">
+
+            </div>
+
+            <div
+                id="paginacao"
+                class="pagination-container hidden">
+
+                <button
+                    id="btnPaginaAnterior"
+                    class="btn-secondary">
+
+                    Anterior
+
+                </button>
+
+                <span id="infoPagina"></span>
+
+                <button
+                    id="btnProximaPagina"
+                    class="btn-secondary">
+
+                    Próxima
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <site-footer></site-footer>
+
+    <script src="../js/auth.js" defer></script>
+    <script src="../js/petOwnerAppointmentHistory.js" defer></script>
+    <script src="../js/components.js"></script>
+
+</body>
+
+</html>

@@ -45,13 +45,13 @@
 ======================================================*/
 body.petsitter-theme {
     --primary: #ec6bad;
-    --primary-soft: #fdf0f7;
+    --primary-soft: #e085b6;
     --secondary: #d94e91;
     --focus-ring: rgba(236, 107, 173, 0.15);
 
-    --navbar-bg: #9c5b52;
+    --navbar-bg: #ec6bad;
     --navbar-text: #fdf3f1;
-    --bg-page: #fdeeec;
+    --bg-page: #fddaec75;
 }
 
 /* ======================================================
