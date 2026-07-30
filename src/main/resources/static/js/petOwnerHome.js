@@ -37,24 +37,9 @@ function closeModal() {
 
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-
-    document.getElementById("closeModal")
-        ?.addEventListener("click", closeModal);
-
-    document.getElementById("btnCloseModal")
-        ?.addEventListener("click", closeModal);
-
-    document.getElementById("modalMessage")
-        ?.addEventListener("click", (e) => {
-
-            if (e.target.id === "modalMessage") {
-                closeModal();
-            }
-
-        });
-
-});
+/* ===========================
+   ESTADO GLOBAL
+=========================== */
 
 const token = localStorage.getItem("token");
 const itensPorPagina = 3;
@@ -62,6 +47,11 @@ let paginaAtualHistorico = 1;
 let historicoCompleto = [];
 
 let perfilAtualId = null;
+let criarPerfilBtn = null;
+
+/* ===========================
+   HISTÓRICO / PAGINAÇÃO
+=========================== */
 
 function atualizarPaginacaoHistorico() {
     const paginacao = document.getElementById("paginacao");
@@ -120,35 +110,34 @@ function renderPaginaHistorico() {
                     <p><strong>Data:</strong> ${data} às ${ag.serviceTime.slice(0, 5)}</p>
                 </div>
 
-               <div class="status-actions">
+                <div class="status-actions">
 
-    <span class="status-badge ${(ag.status || "").toLowerCase()}">
-        ${formatarStatus(ag.status)}
-    </span>
+                    <span class="status-badge ${(ag.status || "").toLowerCase()}">
+                        ${formatarStatus(ag.status)}
+                    </span>
 
-    ${ag.status === "PENDENTE"
-                ? `<button
-                class="btn-secondary btn-cancelar"
-                data-id="${ag.id}">
-                Cancelar
-           </button>`
-                : ""
-            }
+                    ${ag.status === "PENDENTE"
+                        ? `<button
+                            class="btn-secondary btn-cancelar"
+                            data-id="${ag.id}">
+                            Cancelar
+                        </button>`
+                        : ""
+                    }
 
-</div>
+                </div>
             </div>
         `;
-        const btnCancelar =
-            card.querySelector(".btn-cancelar");
+
+        const btnCancelar = card.querySelector(".btn-cancelar");
 
         if (btnCancelar) {
-
             btnCancelar.addEventListener(
                 "click",
                 () => cancelarAgendamento(ag.id)
             );
-
         }
+
         if (ag.history) {
 
             const hist = document.createElement("div");
@@ -207,18 +196,35 @@ function formatarHora(hora) {
     return hora ? hora.slice(0, 5) : "-";
 }
 
-// ADICIONEI "async" AQUI PARA O AWAIT FUNCIONAR
+/* ===========================
+   INICIALIZAÇÃO
+=========================== */
+
 document.addEventListener('DOMContentLoaded', async function () {
+
     if (!token) {
         window.location.href = "login.html";
         return;
     }
 
-    document.getElementById('cadastrarPetBtn')?.addEventListener('click', () => window.location.href = 'petCreate.html');
+    // Modal (botões de fechar)
+    document.getElementById("closeModal")
+        ?.addEventListener("click", closeModal);
 
-    document.getElementById('criarPerfilBtn')?.addEventListener('click', () => {
-        window.location.href = 'petOwnerProfileCreate.html';
-    });
+    document.getElementById("btnCloseModal")
+        ?.addEventListener("click", closeModal);
+
+    document.getElementById("modalMessage")
+        ?.addEventListener("click", (e) => {
+            if (e.target.id === "modalMessage") {
+                closeModal();
+            }
+        });
+
+    document.getElementById('cadastrarPetBtn')
+        ?.addEventListener('click', () => window.location.href = 'petCreate.html');
+
+    criarPerfilBtn = document.getElementById("criarPerfilBtn");
 
     document.getElementById("btnToggleBusca")?.addEventListener("click", () => {
         document.getElementById("secaoBuscaSitter").classList.toggle("hidden");
@@ -238,9 +244,11 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
 
     const modalHistorico = document.getElementById('modalHistorico');
+
     document.getElementById('btnAbrirHistorico')?.addEventListener('click', () => {
         modalHistorico.classList.remove('hidden');
     });
+
     document.getElementById('fecharModalHistorico')?.addEventListener('click', () => {
         modalHistorico.classList.add('hidden');
     });
@@ -252,70 +260,97 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
     });
 
+    document.getElementById("btnPaginaAnterior")?.addEventListener("click", () => {
+        if (paginaAtualHistorico > 1) {
+            paginaAtualHistorico--;
+            renderPaginaHistorico();
+        }
+    });
 
+    document.getElementById("btnProximaPagina")?.addEventListener("click", () => {
+        const total = Math.ceil(historicoCompleto.length / itensPorPagina);
+        if (paginaAtualHistorico < total) {
+            paginaAtualHistorico++;
+            renderPaginaHistorico();
+        }
+    });
 
-    // Agora o await funciona corretamente porque a função é async
     await verificarPerfil();
     carregarPets();
     carregarSitters();
     carregarHistorico();
-
-    document.getElementById("btnPaginaAnterior").onclick = () => {
-
-        console.log("CLICOU ANTERIOR");
-
-        if (paginaAtualHistorico > 1) {
-            paginaAtualHistorico--;
-            console.log("Nova página:", paginaAtualHistorico);
-            renderPaginaHistorico();
-        }
-    };
-
-    document.getElementById("btnProximaPagina").onclick = () => {
-
-        console.log("CLICOU PRÓXIMA");
-
-        const total = Math.ceil(
-            historicoCompleto.length / itensPorPagina
-        );
-
-        console.log("Página atual:", paginaAtualHistorico);
-        console.log("Total páginas:", total);
-
-        if (paginaAtualHistorico < total) {
-            paginaAtualHistorico++;
-            console.log("Nova página:", paginaAtualHistorico);
-            renderPaginaHistorico();
-        }
-    };
 });
 
+/* ===========================
+   PERFIL
+=========================== */
+
 async function verificarPerfil() {
+
     try {
+
         const res = await fetch(`${BASE_URL}/petowners/me`, {
-            headers: { Authorization: `Bearer ${token}` }
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
         });
 
-        if (res.status === 403 || res.status === 401) {
+        if (res.status === 401 || res.status === 403) {
             localStorage.removeItem("token");
             window.location.href = "login.html";
             return;
         }
 
-        if (res.ok) {
-            const perfil = await res.json();
+        // Usuário ainda não possui perfil
+        if (res.status === 404) {
 
-            const userNameDisplay = document.getElementById("userNameDisplay");
-            if (userNameDisplay && perfil.name) userNameDisplay.textContent = perfil.name.split(' ')[0];
-
-            if (perfil.id) {
-                perfilAtualId = perfil.id;
-                const criarPerfilBtn = document.getElementById('criarPerfilBtn');
-                if (criarPerfilBtn) criarPerfilBtn.innerHTML = "Meu Perfil";
+            if (criarPerfilBtn) {
+                criarPerfilBtn.textContent = "Criar Perfil";
+                criarPerfilBtn.onclick = () => {
+                    window.location.href = "petOwnerProfileCreate.html";
+                };
             }
+
+            return;
         }
-    } catch (e) { console.error("Erro ao verificar perfil", e); }
+
+        if (!res.ok) {
+            throw new Error("Erro ao buscar perfil.");
+        }
+
+        const perfil = await res.json();
+
+        perfilAtualId = perfil.id;
+
+        const userNameDisplay = document.getElementById("userNameDisplay");
+
+        if (userNameDisplay && perfil.name) {
+            userNameDisplay.textContent = perfil.name.split(" ")[0];
+        }
+
+        if (criarPerfilBtn) {
+            criarPerfilBtn.textContent = "Meu perfil";
+            criarPerfilBtn.onclick = () => {
+                window.location.href = `petOwnerProfile.html?id=${perfil.id}`;
+            };
+        }
+
+    } catch (e) {
+
+        console.error("Erro ao verificar perfil:", e);
+
+        if (criarPerfilBtn) {
+            criarPerfilBtn.textContent = "Criar perfil";
+            criarPerfilBtn.onclick = () => {
+                window.location.href = "petOwnerProfileCreate.html";
+            };
+        }
+    }
 }
+
+/* ===========================
+   PETS
+=========================== */
 
 async function carregarPets() {
     const petsLista = document.getElementById('petsLista');
@@ -346,8 +381,14 @@ async function carregarPets() {
             `;
             petsLista.appendChild(card);
         });
-    } catch (e) { petsLista.innerHTML = "<p class='page-subtitle'>Erro ao carregar os pets.</p>"; }
+    } catch (e) {
+        petsLista.innerHTML = "<p class='page-subtitle'>Erro ao carregar os pets.</p>";
+    }
 }
+
+/* ===========================
+   PET SITTERS
+=========================== */
 
 async function carregarSitters() {
     const sittersLista = document.getElementById('sittersLista');
@@ -357,7 +398,10 @@ async function carregarSitters() {
 
         const sitters = await res.json();
         sittersLista.innerHTML = "";
-        if (sitters.length === 0) { sittersLista.innerHTML = "<p class='page-subtitle'>Nenhum pet sitter.</p>"; return; }
+        if (sitters.length === 0) {
+            sittersLista.innerHTML = "<p class='page-subtitle'>Nenhum pet sitter.</p>";
+            return;
+        }
 
         sitters.forEach(sitter => {
             let precoTexto = "Sob consulta";
@@ -374,7 +418,7 @@ async function carregarSitters() {
             card.innerHTML = `
                 <div>
                     <h4 class="flex-between">
-                        ${sitter.name} 
+                        ${sitter.name}
                         <span class="status-badge novo">⭐ Novo</span>
                     </h4>
                     <p class="mt-8">${sitter.specialty || 'Disponível para cuidados'}</p>
@@ -384,28 +428,14 @@ async function carregarSitters() {
             `;
             sittersLista.appendChild(card);
         });
-    } catch (e) { sittersLista.innerHTML = "<p class='page-subtitle'>Erro ao carregar os pet sitteres.</p>"; }
+    } catch (e) {
+        sittersLista.innerHTML = "<p class='page-subtitle'>Erro ao carregar os pet sitteres.</p>";
+    }
 }
 
-document.getElementById("btnPaginaAnterior").onclick = () => {
-
-    if (paginaAtualHistorico > 1) {
-        paginaAtualHistorico--;
-        renderPaginaHistorico();
-    }
-
-};
-
-document.getElementById("btnProximaPagina").onclick = () => {
-
-    const total = Math.ceil(historicoCompleto.length / itensPorPagina);
-
-    if (paginaAtualHistorico < total) {
-        paginaAtualHistorico++;
-        renderPaginaHistorico();
-    }
-
-};
+/* ===========================
+   HISTÓRICO DE AGENDAMENTOS
+=========================== */
 
 async function carregarHistorico() {
     const historicoLista = document.getElementById("historicoLista");
@@ -448,12 +478,10 @@ async function carregarHistorico() {
 
         renderPaginaHistorico();
 
-        // } catch (e) {
-        //     historicoLista.innerHTML =
-        //         "<p class='page-subtitle'>Erro ao carregar o histórico.</p>";
-        // }
     } catch (e) {
         console.error("ERRO:", e);
+        historicoLista.innerHTML =
+            "<p class='page-subtitle'>Erro ao carregar o histórico.</p>";
     }
 }
 
@@ -480,9 +508,7 @@ async function cancelarAgendamento(id) {
             throw new Error(msg);
         }
 
-
         await carregarHistorico();
-
 
         showModal(
             "Agendamento cancelado",
@@ -493,7 +519,6 @@ async function cancelarAgendamento(id) {
     } catch (e) {
 
         console.error(e);
-        //alert(e.message);
 
         showModal(
             "Erro",
@@ -503,5 +528,3 @@ async function cancelarAgendamento(id) {
 
     }
 }
-
-

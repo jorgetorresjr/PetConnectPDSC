@@ -9,24 +9,8 @@
 </head>
 
 <body>
-<header class="navbar">
 
-    <div class="nav-brand">
-        <img src="../assets/image 24.png" alt="Logo PetConnect gato">
-        <span>PetConnect</span>
-    </div>
-
-</header>
-    <nav class="navbar">
-        <div class="nav-brand">
-            <img src="../img/Logo_PetConnect.png" alt="Logo">
-            <span>PetConnect</span>
-        </div>
-        <div class="nav-user-zone">
-            <span><span id="userNameDisplay"></span> Tutor</span>
-            <button id="btnLogout" class="btn-outline">Sair</button>
-        </div>
-    </nav>
+   <site-navbar base="../"></site-navbar>
 
     <div class="dashboard-container">
         <h1 class="page-title">Olá, Tutor! </h1>
@@ -52,10 +36,10 @@
         </div>
 
         <div class="actions-group">
-            <button id="criarPerfilBtn"> Criar Perfil</button>
-            <button id="cadastrarPetBtn"> Novo Pet</button>
-            <button id="btnToggleBusca" class="btn-secondary"> Buscar Pet Sitter</button>
-            <button id="btnAbrirHistorico" class="btn-secondary"> Histórico de Agendamentos</button>
+            <button id="criarPerfilBtn"> Criar perfil</button>
+            <button id="cadastrarPetBtn"> Novo pet</button>
+            <button id="btnToggleBusca" class="btn-secondary"> Buscar pet sitter</button>
+            <button id="btnAbrirHistorico" class="btn-secondary"> Histórico de agendamentos</button>
         </div>
 
         <div id="secaoBuscaSitter" class="search-box-wrapper hidden">
@@ -63,7 +47,7 @@
             <div class="search-controls">
                 <input type="text" id="buscaSitter" placeholder="Digite o serviço desejado (ex: Passeio)">
                 <button id="btnBuscarSitter">Buscar</button>
-                <button id="btnLimparBusca" class="btn-secondary">Limpar Filtro</button>
+                <button id="btnLimparBusca" class="btn-secondary">Limpar filtro</button>
             </div>
         </div>
 
@@ -74,7 +58,7 @@
             <p class="page-subtitle">Carregando seus pets...</p>
         </div>
 
-        <h3 class="section-heading">✨ pet sitteres Disponíveis</h3>
+        <h3 class="section-heading">✨ Pet sitteres Disponíveis</h3>
         <div id="sittersLista" class="card-grid">
             <p class="page-subtitle">Carregando profissionais da sua região...</p>
         </div>
@@ -108,22 +92,7 @@
         </div>
     </div>
 
-    <footer>
-
-    <div class="footer-content">
-
-        <div>
-
-           <p>© 2026 PetConnect</p>
-            <a href="terms.html">Termos</a>
-            <a href="privacy.html">Privacidade</a>
-            <a href="contact.html">Contato</a>
-
-        </div>
-
-    </div>
-
-</footer>
+     <site-footer></site-footer>
 <!-- Modal Global -->
 
 <div id="modalMessage" class="modal-overlay hidden">
@@ -148,6 +117,7 @@
 </div>
     <script src="../js/auth.js" defer></script>
     <script src="../js/petOwnerHome.js" defer></script>
+    <script src="../js/components.js"></script>
 
 </body>
 

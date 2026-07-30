@@ -1,9 +1,9 @@
 document.addEventListener("DOMContentLoaded", async () => {
     const API_URL = window.BASE_URL || "http://localhost:8080";
-    
+
     const token = localStorage.getItem("token");
     const div = document.getElementById("perfilTutor");
-    
+
     // Pega o ID da URL
     const params = new URLSearchParams(window.location.search);
     const id = params.get("id");
@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
         // Usamos API_URL aqui, que agora tem um valor garantido
         const res = await fetch(`${API_URL}/petowners/${id}`, {
-            headers: { 
+            headers: {
                 "Authorization": "Bearer " + token,
                 "Content-Type": "application/json"
             }
@@ -34,7 +34,15 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <p><strong>Telefone:</strong> ${owner.phone || owner.telefone || "-"}</p>
                 </div>
             </div>
+        
         `;
+
+        const btnEditarPerfil = document.getElementById("btnEditarPerfil");
+        if (btnEditarPerfil) {
+            btnEditarPerfil.addEventListener("click", () => {
+                window.location.href = "petOwnerProfileCreate.html";
+            });
+        }
 
         const ownerPhoto = document.getElementById("ownerPhoto");
         if (ownerPhoto) {
@@ -42,12 +50,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const resPhoto = await fetch(`${API_URL}/users/${id}/photo`, {
                     headers: { "Authorization": "Bearer " + token }
                 });
-                    if (resPhoto.ok) {
-                        const blob = await resPhoto.blob();
-                        ownerPhoto.src = URL.createObjectURL(blob);
-                    } else {
-                        ownerPhoto.src = '/assets/image.png';
-                    }
+                if (resPhoto.ok) {
+                    const blob = await resPhoto.blob();
+                    ownerPhoto.src = URL.createObjectURL(blob);
+                } else {
+                    ownerPhoto.src = '/assets/image.png';
+                }
             } catch (err) {
                 console.error("Erro ao carregar foto do tutor:", err);
             }

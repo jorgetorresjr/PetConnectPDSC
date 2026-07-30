@@ -7,193 +7,143 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Termos de Uso - PetConnect</title>
-     <link rel="icon" type="image/png" href="../assets/image 24.png">
+
+    <link rel="icon" type="image/png" href="../assets/image 24.png">
 
     <link rel="stylesheet" href="../css/style.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link 
-        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap"
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
         rel="stylesheet">
 
 </head>
 
-
 <body>
 
-
-<header class="navbar">
-
-    <div class="nav-brand">
-
-        <img 
-            src="../assets/image 24.png" 
-            alt="Logo PetConnect">
-
-        <span>
-            PetConnect
-        </span>
-
-    </div>
-
-        <div class="nav-user-zone">
-
-        <a href="login.html" id="btnLoginHeader" class="nav-login">
-        
-            Entrar
-
-        </a>
-
-    </div>
-
-</header>
-
-
-
-<main class="container">
-
-
-<section class="content-card fade-in">
-
-
-    <h1 class="page-title">
-        Termos de Uso
-    </h1>
-
-
-    <p class="page-subtitle">
-        Regras e condições para utilização da plataforma PetConnect.
-    </p>
-
-
-
-    <div class="institutional-section">
-
-
-        <h3 class="section-heading">
-            Sobre a plataforma
-        </h3>
-
-
-        <p>
-            O PetConnect é uma plataforma que conecta tutores de pets
-            e profissionais especializados em cuidados animais.
-        </p>
-
-
-        <p>
-            Ao utilizar nossos serviços, o usuário concorda com estes
-            termos e condições de uso.
-        </p>
-
-
-
-        <h3 class="section-heading">
-            Cadastro e informações
-        </h3>
-
-
-        <p>
-            O usuário é responsável por fornecer informações verdadeiras,
-            manter seus dados atualizados e utilizar a plataforma
-            de maneira segura.
-        </p>
-
-
-
-        <h3 class="section-heading">
-            Responsabilidade dos usuários
-        </h3>
-
-
-        <p>
-            Tutores e Pet Sitters devem manter uma comunicação respeitosa
-            e utilizar os serviços de forma ética, prezando pelo bem-estar
-            dos animais.
-        </p>
-
-
-
-        <h3 class="section-heading">
-            Atualização dos termos
-        </h3>
-
-
-        <p>
-            Estes termos poderão ser atualizados para acompanhar melhorias
-            na plataforma, segurança e experiência dos usuários.
-        </p>
-
-
-    </div>
-
-
-</section>
-
-
-</main>
-
-
-
-
-<footer>
-
-
-<div class="footer-content">
-
-
-    <div>
-
-        <p>
-            © 2026 PetConnect
-        </p>
-
-
-        <a href="terms.html">
-            Termos
-        </a>
-
-
-        <a href="privacy.html">
-            Privacidade
-        </a>
-
-
-        <a href="contact.html">
-            Contato
-        </a>
-
-
-    </div>
-
-
-</div>
-
-
-</footer>
-
-
+  <site-navbar base="../"></site-navbar>
+
+    <main class="container">
+
+        <section class="content-card fade-in">
+
+            <h1 class="page-title">
+                Termos de Uso
+            </h1>
+
+            <p class="page-subtitle">
+                Regras e condições para utilização da plataforma PetConnect.
+            </p>
+
+            <div class="institutional-section">
+
+                <h3 class="section-heading">
+                    Sobre a plataforma
+                </h3>
+
+                <p>
+                    O PetConnect é uma plataforma que conecta tutores de pets
+                    e profissionais especializados em cuidados animais.
+                </p>
+
+                <p>
+                    Ao utilizar nossos serviços, o usuário concorda com estes
+                    termos e condições de uso.
+                </p>
+
+                <h3 class="section-heading">
+                    Cadastro e informações
+                </h3>
+
+                <p>
+                    O usuário é responsável por fornecer informações verdadeiras,
+                    manter seus dados atualizados e utilizar a plataforma
+                    de maneira segura.
+                </p>
+
+                <h3 class="section-heading">
+                    Responsabilidade dos usuários
+                </h3>
+
+                <p>
+                    Tutores e Pet Sitters devem manter uma comunicação respeitosa
+                    e utilizar os serviços de forma ética, prezando pelo bem-estar
+                    dos animais.
+                </p>
+
+                <h3 class="section-heading">
+                    Atualização dos termos
+                </h3>
+
+                <p>
+                    Estes termos poderão ser atualizados para acompanhar melhorias
+                    na plataforma, segurança e experiência dos usuários.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <site-footer></site-footer>
+
+    <script src="../js/components.js"></script>
+
+    <script>
+        // Decodifica o payload de um JWT (parte do meio, entre os pontos)
+        // sem precisar de biblioteca externa.
+        function parseJwt(token) {
+            try {
+                const base64Url = token.split(".")[1];
+                const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+                const jsonPayload = decodeURIComponent(
+                    atob(base64)
+                        .split("")
+                        .map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+                        .join("")
+                );
+                return JSON.parse(jsonPayload);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // Seu token só carrega "sub" (e-mail) e "role" (PO/PS) — sem nome.
+        // Esses mapas traduzem o código de role pra rótulo legível e pro
+        // tema visual correspondente.
+        const ROLE_LABELS = { PO: "Tutor", PS: "Pet Sitter", ADM: "Admin" };
+        const ROLE_THEMES = { PO: "tutor", PS: "petsitter", ADM: "admin" };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const token = localStorage.getItem("token");
+            const navbar = document.getElementById("navbar");
+
+            if (token) {
+                const payload = parseJwt(token);
+
+                if (payload) {
+                    const email = payload.sub || "Minha conta";
+                    const role = payload.role;
+
+                    navbar.setAttribute("user-name", email);
+                    navbar.setAttribute("user-role", ROLE_LABELS[role] || role || "");
+
+                    if (ROLE_THEMES[role]) {
+                        navbar.setAttribute("theme", ROLE_THEMES[role]);
+                    }
+                }
+            }
+
+            navbar.addEventListener("logout", () => {
+                localStorage.removeItem("token");
+                window.location.href = "../pages/login.html";
+            });
+        });
+    </script>
 
 </body>
 
 </html>
-<script>
-
-document.addEventListener("DOMContentLoaded", () => {
-
-    const btnLoginHeader = document.getElementById("btnLoginHeader");
-
-    const token = localStorage.getItem("token");
-
-
-    if (token && btnLoginHeader) {
-
-        btnLoginHeader.style.display = "none";
-
-    }
-
-});
-
-</script>
