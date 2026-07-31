@@ -487,3 +487,15 @@ footer p,
     font-size: 0.78rem;
     text-align: center;
 }
+.login-page {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center; /* opcional */
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 420px;
+    margin: 72px auto;
+}
