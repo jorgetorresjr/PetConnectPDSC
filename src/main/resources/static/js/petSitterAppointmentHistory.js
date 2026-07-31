@@ -228,29 +228,31 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    async function carregarHistorico() {
-        if (!token) return;
+async function carregarHistorico() {
+    if (!token) return;
 
-        try {
-            const response = await fetch(`${BASE_URL}/appointments/petsitter`, {
-                headers: { Authorization: "Bearer " + token }
-            });
+    try {
+        const response = await fetch(`${BASE_URL}/appointments/petsitter`, {
+            headers: { Authorization: "Bearer " + token }
+        });
 
-            if (!response.ok) {
-                msg.textContent = "Não foi possível carregar o histórico.";
-                return;
-            }
-
-            const data = await response.json();
-            const ordenado = (Array.isArray(data) ? data : []).sort((a, b) =>
-                new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
-            );
-
-            renderHistorico(ordenado);
-        } catch (e) {
-            msg.textContent = "Erro de conexão.";
+        if (!response.ok) {
+            msg.textContent = "Não foi possível carregar o histórico.";
+            return;
         }
+
+        const data = await response.json();
+        const lista = Array.isArray(data) ? data : (data.content || []); // <-- extrai o array de dentro do objeto paginado
+
+        const ordenado = lista.sort((a, b) =>
+            new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+        );
+
+        renderHistorico(ordenado);
+    } catch (e) {
+        msg.textContent = "Erro de conexão.";
     }
+}
     btnAnterior?.addEventListener("click", () => {
         if (paginaAtual > 1) {
             paginaAtual--;

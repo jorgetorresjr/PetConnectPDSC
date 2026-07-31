@@ -499,3 +499,44 @@ footer p,
     max-width: 420px;
     margin: 72px auto;
 }
+.pagination-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 24px;
+    width: 100%;
+    flex-wrap: wrap;
+}
+.pagination-controls button {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #ddd;
+    background: #fff;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #333;
+}
+.pagination-controls button.page-number.active {
+    background: #333;
+    color: #fff;
+    border-color: #333;
+    font-weight: 600;
+}
+.pagination-controls button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+.pagination-controls .page-ellipsis {
+    padding: 0 4px;
+    color: #999;
+}
+.pagination-info {
+    text-align: center;
+    color: #777;
+    font-size: 0.85rem;
+    margin-top: 8px;
+    width: 100%;
+}

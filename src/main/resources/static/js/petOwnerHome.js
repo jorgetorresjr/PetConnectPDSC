@@ -542,9 +542,9 @@ async function carregarSitters() {
         const res = await fetch(`${BASE_URL}/petsitters`, { headers: { Authorization: `Bearer ${token}` } });
         if (!res.ok) throw new Error("Erro");
 
-        const sitters = await res.json();
+        const data = await res.json();
 
-        sittersCompleto = sitters;
+        sittersCompleto = data.content || []; // <-- pega o array de dentro do objeto paginado
         paginaAtualSitters = 1;
 
         renderPaginaSitters();

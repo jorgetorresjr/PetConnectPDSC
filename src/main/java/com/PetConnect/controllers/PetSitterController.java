@@ -3,6 +3,7 @@ package com.PetConnect.controllers;
 import com.PetConnect.entities.PetSitter;
 import com.PetConnect.repositories.PetSitterRepository;
 import com.PetConnect.repositories.UserRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.PetConnect.repositories.ServiceRepository;
 import com.PetConnect.entities.Service;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 @RestController
 @RequestMapping("/petsitters")
 public class PetSitterController {
+    @Autowired private ObjectMapper objectMapper;
     @Autowired
     private PetSitterRepository petSitterRepository;
     @Autowired
@@ -89,20 +91,74 @@ public class PetSitterController {
         return ResponseEntity.ok(saved);
     }
 
-    @GetMapping
-    public ResponseEntity<Map<String, Object>> listAll(
-            @RequestParam(required = false) String search,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+@GetMapping
+public ResponseEntity<Map<String, Object>> listAll(
+        @RequestParam(required = false) String search,
+        @RequestParam(required = false) String city,
+        @RequestParam(required = false) java.math.BigDecimal minPrice,
+        @RequestParam(required = false) java.math.BigDecimal maxPrice,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size) {
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
+    String searchTerm = (search != null && !search.trim().isEmpty()) ? search.trim() : null;
+    String cityTerm = (city != null && !city.trim().isEmpty()) ? city.trim() : null;
 
-        Page<PetSitter> result = (search == null || search.trim().isEmpty())
-                ? petSitterRepository.findAll(pageable)
-                : petSitterRepository.findByServiceNameOrDescription(search, pageable);
+    List<PetSitter> candidatos = petSitterRepository.search(searchTerm, cityTerm);
 
-        return ResponseEntity.ok(toPageResponse(result));
+    if (minPrice != null || maxPrice != null) {
+        candidatos = candidatos.stream()
+                .filter(ps -> hasPriceInRange(ps, minPrice, maxPrice))
+                .toList();
     }
+
+    // Paginação manual sobre a lista já filtrada
+    int total = candidatos.size();
+    int from = Math.min(page * size, total);
+    int to = Math.min(from + size, total);
+    List<PetSitter> pageContent = candidatos.subList(from, to);
+
+    int totalPages = (int) Math.ceil((double) total / size);
+    if (totalPages == 0) totalPages = 1;
+
+    Map<String, Object> response = new LinkedHashMap<>();
+    response.put("content", pageContent);
+    response.put("page", page);
+    response.put("size", size);
+    response.put("totalElements", total);
+    response.put("totalPages", totalPages);
+    response.put("numberOfElements", pageContent.size());
+    response.put("first", page == 0);
+    response.put("last", page >= totalPages - 1);
+    response.put("empty", pageContent.isEmpty());
+    return ResponseEntity.ok(response);
+}
+
+/**
+ * Verifica se algum dos preços praticados pela sitter (servicePrices JSON)
+ * cai dentro da faixa [minPrice, maxPrice]. Limites nulos são ignorados.
+ */
+private boolean hasPriceInRange(PetSitter ps, java.math.BigDecimal minPrice, java.math.BigDecimal maxPrice) {
+    if (ps.getServicePrices() == null || ps.getServicePrices().isBlank()) {
+        return false;
+    }
+    try {
+        Map<String, String> precos = objectMapper.readValue(
+                ps.getServicePrices(),
+                new com.fasterxml.jackson.core.type.TypeReference<Map<String, String>>() {}
+        );
+        for (String raw : precos.values()) {
+            java.math.BigDecimal valor = new java.math.BigDecimal(raw);
+            boolean acimaDoMin = minPrice == null || valor.compareTo(minPrice) >= 0;
+            boolean abaixoDoMax = maxPrice == null || valor.compareTo(maxPrice) <= 0;
+            if (acimaDoMin && abaixoDoMax) {
+                return true;
+            }
+        }
+    } catch (Exception e) {
+        return false;
+    }
+    return false;
+}
 
     @GetMapping("/me")
     public ResponseEntity<PetSitter> getMyProfile() {
