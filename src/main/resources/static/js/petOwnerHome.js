@@ -46,6 +46,14 @@ const itensPorPagina = 3;
 let paginaAtualHistorico = 1;
 let historicoCompleto = [];
 
+const itensPorPaginaPets = 6;
+let paginaAtualPets = 1;
+let petsCompleto = [];
+
+const itensPorPaginaSitters = 6;
+let paginaAtualSitters = 1;
+let sittersCompleto = [];
+
 let perfilAtualId = null;
 let criarPerfilBtn = null;
 
@@ -243,21 +251,10 @@ document.addEventListener('DOMContentLoaded', async function () {
         document.getElementById('buscaSitter').value = '';
     });
 
-   
+
   document.getElementById("btnAbrirHistorico")
     ?.addEventListener("click", () => {
         window.location.href = "petOwnerAppointmentHistory.html";
-    });
-
-    document.getElementById('fecharModalHistorico')?.addEventListener('click', () => {
-        modalHistorico.classList.add('hidden');
-    });
-
-    // Fechar ao clicar fora (no overlay)
-    modalHistorico?.addEventListener('click', (e) => {
-        if (e.target.id === 'modalHistorico') {
-            modalHistorico.classList.add('hidden');
-        }
     });
 
     document.getElementById("btnPaginaAnterior")?.addEventListener("click", () => {
@@ -275,10 +272,40 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
     });
 
+    document.getElementById("btnPetAnterior")?.addEventListener("click", () => {
+        if (paginaAtualPets > 1) {
+            paginaAtualPets--;
+            renderPaginaPets();
+        }
+    });
+
+    document.getElementById("btnPetProxima")?.addEventListener("click", () => {
+        const total = Math.ceil(petsCompleto.length / itensPorPaginaPets);
+        if (paginaAtualPets < total) {
+            paginaAtualPets++;
+            renderPaginaPets();
+        }
+    });
+
+    document.getElementById("btnSitterAnterior")?.addEventListener("click", () => {
+        if (paginaAtualSitters > 1) {
+            paginaAtualSitters--;
+            renderPaginaSitters();
+        }
+    });
+
+    document.getElementById("btnSitterProxima")?.addEventListener("click", () => {
+        const total = Math.ceil(sittersCompleto.length / itensPorPaginaSitters);
+        if (paginaAtualSitters < total) {
+            paginaAtualSitters++;
+            renderPaginaSitters();
+        }
+    });
+
     await verificarPerfil();
     carregarPets();
     carregarSitters();
-   
+
 });
 
 /* ===========================
@@ -352,6 +379,66 @@ async function verificarPerfil() {
    PETS
 =========================== */
 
+function criarCardPet(pet) {
+    const card = document.createElement("div");
+    card.className = "content-card";
+    card.innerHTML = `
+        <div>
+            <h4> ${pet.name}</h4>
+            <p class="mt-5">${pet.specie} (${pet.breed})</p>
+        </div>
+        <button class="btn-secondary" onclick="window.location.href='petProfile.html?id=${pet.id}'">Ver Perfil</button>
+    `;
+    return card;
+}
+
+function atualizarPaginacaoPets() {
+    const paginacao = document.getElementById("paginacaoPets");
+    const infoPagina = document.getElementById("infoPaginaPets");
+    const btnAnterior = document.getElementById("btnPetAnterior");
+    const btnProxima = document.getElementById("btnPetProxima");
+
+    if (!paginacao || !infoPagina || !btnAnterior || !btnProxima) return;
+
+    const totalPaginas = Math.max(
+        1,
+        Math.ceil(petsCompleto.length / itensPorPaginaPets)
+    );
+
+    if (petsCompleto.length === 0) {
+        paginacao.classList.add("hidden");
+        return;
+    }
+
+    paginacao.classList.remove("hidden");
+    infoPagina.textContent = `Página ${paginaAtualPets} de ${totalPaginas}`;
+    btnAnterior.disabled = paginaAtualPets === 1;
+    btnProxima.disabled = paginaAtualPets >= totalPaginas;
+}
+
+function renderPaginaPets() {
+    const petsLista = document.getElementById('petsLista');
+    if (!petsLista) return;
+
+    const inicio = (paginaAtualPets - 1) * itensPorPaginaPets;
+    const fim = inicio + itensPorPaginaPets;
+    const pagina = petsCompleto.slice(inicio, fim);
+
+    petsLista.innerHTML = "";
+
+    if (petsCompleto.length === 0) {
+        petsLista.innerHTML = "<p class='page-subtitle'>Ainda não tem pets registados.</p>";
+        atualizarPaginacaoPets();
+        return;
+    }
+
+    pagina.forEach(pet => {
+        petsLista.appendChild(criarCardPet(pet));
+    });
+
+    atualizarPaginacaoPets();
+}
+
 async function carregarPets() {
     const petsLista = document.getElementById('petsLista');
     const totalPetsEl = document.getElementById('totalPets');
@@ -363,24 +450,10 @@ async function carregarPets() {
         const pets = await res.json();
         if (totalPetsEl) totalPetsEl.textContent = pets.length;
 
-        petsLista.innerHTML = "";
-        if (pets.length === 0) {
-            petsLista.innerHTML = "<p class='page-subtitle'>Ainda não tem pets registados.</p>";
-            return;
-        }
+        petsCompleto = pets;
+        paginaAtualPets = 1;
 
-        pets.forEach(pet => {
-            const card = document.createElement("div");
-            card.className = "content-card";
-            card.innerHTML = `
-                <div>
-                    <h4> ${pet.name}</h4>
-                    <p class="mt-5">${pet.specie} (${pet.breed})</p>
-                </div>
-                <button class="btn-secondary" onclick="window.location.href='petProfile.html?id=${pet.id}'">Ver Perfil</button>
-            `;
-            petsLista.appendChild(card);
-        });
+        renderPaginaPets();
     } catch (e) {
         petsLista.innerHTML = "<p class='page-subtitle'>Erro ao carregar os pets.</p>";
     }
@@ -390,6 +463,79 @@ async function carregarPets() {
    PET SITTERS
 =========================== */
 
+function criarCardSitter(sitter) {
+    let precoTexto = "Sob consulta";
+    if (sitter.servicePrices) {
+        try {
+            const precosObj = JSON.parse(sitter.servicePrices);
+            const valores = Object.values(precosObj);
+            if (valores.length > 0) precoTexto = `R$ ${parseFloat(valores[0]).toFixed(2)} / hora`;
+        } catch (e) { }
+    }
+
+    const card = document.createElement("div");
+    card.className = "content-card";
+    card.innerHTML = `
+        <div>
+            <h4 class="flex-between">
+                ${sitter.name}
+                <span class="status-badge novo">⭐ Novo</span>
+            </h4>
+            <p class="mt-8">${sitter.specialty || 'Disponível para cuidados'}</p>
+            <p class="price-tag">${precoTexto}</p>
+        </div>
+        <button onclick="window.location.href='petSitterProfile.html?id=${sitter.id}'">Agendar Serviço</button>
+    `;
+    return card;
+}
+
+function atualizarPaginacaoSitters() {
+    const paginacao = document.getElementById("paginacaoSitters");
+    const infoPagina = document.getElementById("infoPaginaSitters");
+    const btnAnterior = document.getElementById("btnSitterAnterior");
+    const btnProxima = document.getElementById("btnSitterProxima");
+
+    if (!paginacao || !infoPagina || !btnAnterior || !btnProxima) return;
+
+    const totalPaginas = Math.max(
+        1,
+        Math.ceil(sittersCompleto.length / itensPorPaginaSitters)
+    );
+
+    if (sittersCompleto.length === 0) {
+        paginacao.classList.add("hidden");
+        return;
+    }
+
+    paginacao.classList.remove("hidden");
+    infoPagina.textContent = `Página ${paginaAtualSitters} de ${totalPaginas}`;
+    btnAnterior.disabled = paginaAtualSitters === 1;
+    btnProxima.disabled = paginaAtualSitters >= totalPaginas;
+}
+
+function renderPaginaSitters() {
+    const sittersLista = document.getElementById('sittersLista');
+    if (!sittersLista) return;
+
+    const inicio = (paginaAtualSitters - 1) * itensPorPaginaSitters;
+    const fim = inicio + itensPorPaginaSitters;
+    const pagina = sittersCompleto.slice(inicio, fim);
+
+    sittersLista.innerHTML = "";
+
+    if (sittersCompleto.length === 0) {
+        sittersLista.innerHTML = "<p class='page-subtitle'>Nenhum pet sitter.</p>";
+        atualizarPaginacaoSitters();
+        return;
+    }
+
+    pagina.forEach(sitter => {
+        sittersLista.appendChild(criarCardSitter(sitter));
+    });
+
+    atualizarPaginacaoSitters();
+}
+
 async function carregarSitters() {
     const sittersLista = document.getElementById('sittersLista');
     try {
@@ -397,134 +543,12 @@ async function carregarSitters() {
         if (!res.ok) throw new Error("Erro");
 
         const sitters = await res.json();
-        sittersLista.innerHTML = "";
-        if (sitters.length === 0) {
-            sittersLista.innerHTML = "<p class='page-subtitle'>Nenhum pet sitter.</p>";
-            return;
-        }
 
-        sitters.forEach(sitter => {
-            let precoTexto = "Sob consulta";
-            if (sitter.servicePrices) {
-                try {
-                    const precosObj = JSON.parse(sitter.servicePrices);
-                    const valores = Object.values(precosObj);
-                    if (valores.length > 0) precoTexto = `R$ ${parseFloat(valores[0]).toFixed(2)} / hora`;
-                } catch (e) { }
-            }
+        sittersCompleto = sitters;
+        paginaAtualSitters = 1;
 
-            const card = document.createElement("div");
-            card.className = "content-card";
-            card.innerHTML = `
-                <div>
-                    <h4 class="flex-between">
-                        ${sitter.name}
-                        <span class="status-badge novo">⭐ Novo</span>
-                    </h4>
-                    <p class="mt-8">${sitter.specialty || 'Disponível para cuidados'}</p>
-                    <p class="price-tag">${precoTexto}</p>
-                </div>
-                <button onclick="window.location.href='petSitterProfile.html?id=${sitter.id}'">Agendar Serviço</button>
-            `;
-            sittersLista.appendChild(card);
-        });
+        renderPaginaSitters();
     } catch (e) {
         sittersLista.innerHTML = "<p class='page-subtitle'>Erro ao carregar os pet sitteres.</p>";
-    }
-}
-
-/* ===========================
-   HISTÓRICO DE AGENDAMENTOS
-=========================== */
-
-async function carregarHistorico() {
-    const historicoLista = document.getElementById("historicoLista");
-
-    try {
-        const res = await fetch(`${BASE_URL}/appointments/my`, {
-            headers: { Authorization: `Bearer ${token}` }
-        });
-
-        if (!res.ok) throw new Error("Erro");
-
-        const agendamentos = await res.json();
-
-        historicoLista.innerHTML = "";
-
-        const aceitos = agendamentos.filter(a =>
-            a.status === "ACEITO" || a.status === "EM_ANDAMENTO"
-        );
-
-        const pendentes = agendamentos.filter(a =>
-            a.status === "PENDENTE"
-        );
-
-        const finalizados = agendamentos.filter(a =>
-            a.status === "CONCLUIDO"
-        );
-
-        document.getElementById("totalAgenda").textContent = aceitos.length;
-        document.getElementById("totalPendentes").textContent = pendentes.length;
-        document.getElementById("totalFinalizados").textContent = finalizados.length;
-
-        if (agendamentos.length === 0) {
-            historicoLista.innerHTML =
-                "<p class='page-subtitle'>Sem histórico de serviços.</p>";
-            return;
-        }
-
-        historicoCompleto = agendamentos;
-        paginaAtualHistorico = 1;
-
-        renderPaginaHistorico();
-
-    } catch (e) {
-        console.error("ERRO:", e);
-        historicoLista.innerHTML =
-            "<p class='page-subtitle'>Erro ao carregar o histórico.</p>";
-    }
-}
-
-async function cancelarAgendamento(id) {
-
-    if (!confirm("Deseja cancelar este agendamento?")) {
-        return;
-    }
-
-    try {
-
-        const res = await fetch(
-            `${BASE_URL}/appointments/${id}/cancel`,
-            {
-                method: "PUT",
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
-        );
-
-        if (!res.ok) {
-            const msg = await res.text();
-            throw new Error(msg);
-        }
-
-        await carregarHistorico();
-
-        showModal(
-            "Agendamento cancelado",
-            "O agendamento foi cancelado com sucesso.",
-            "success"
-        );
-
-    } catch (e) {
-
-        console.error(e);
-
-        showModal(
-            "Erro",
-            e.message,
-            "error"
-        );
-
     }
 }
