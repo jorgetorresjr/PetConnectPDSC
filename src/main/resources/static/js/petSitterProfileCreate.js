@@ -184,12 +184,21 @@ document.addEventListener('DOMContentLoaded', async function () {
                 if (sitter.servicePrices) {
                     try {
                         const prices = JSON.parse(sitter.servicePrices);
-                        Object.entries(prices).forEach(([nomeServico, preco]) => {
-                            const checkbox = document.querySelector(`#servicesCheckboxes input[data-name='${nomeServico}']`);
+                        Object.entries(prices).forEach(([serviceId, preco]) => {
+
+                            const checkbox =
+                                document.querySelector(
+                                    `#servicesCheckboxes input[data-id='${serviceId}']`
+                                );
+
                             if (checkbox) {
+
                                 checkbox.checked = true;
-                                checkbox.dispatchEvent(new Event('change'));
-                                const priceInput = document.getElementById(`preco_${nomeServico}`);
+                                checkbox.dispatchEvent(new Event("change"));
+
+                                const priceInput =
+                                    document.getElementById(`preco_${serviceId}`);
+
                                 if (priceInput) {
                                     priceInput.value = preco;
                                 }
@@ -278,7 +287,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                 } else {
                     const error = await response.text();
                     //alert('Atenção:\n' + error);
-                    const error = await response.text();
+
 
                     showModal(
                         "Atenção",

@@ -9,16 +9,10 @@
 </head>
 <body class="petsitter-theme">
 
-    <nav class="navbar">
-        <div class="nav-brand">
-            <img src="../img/Logo_PetConnect.png" alt="PetConnect">
-            <span>PetConnect</span>
-        </div>
-        <button id="btnLogout" class="btn-danger">Sair</button>
-    </nav>
+ <site-navbar base="../"></site-navbar>
 
     <div class="dashboard-container">
-        <button onclick="history.back()" class="btn-back">⬅ Voltar</button>
+        <button onclick="history.back()" class="btn-back">Voltar</button>
         
         <h1 class="page-title">Perfil do Pet Sitter</h1>
         <p class="page-subtitle">Conheça os serviços deste profissional.</p>
@@ -27,7 +21,7 @@
             <div style="text-align:center; padding:40px;">Carregando informações...</div>
         </div>
 
-        <button id="btnSolicitarAgendamento" class="btn-block">Solicitar Agendamento</button>
+        <button id="btnSolicitarAgendamento" class="btn-block">Solicitar agendamento</button>
     </div>
 
     <div id="agendamentoModal" class="modal-overlay hidden">
@@ -60,7 +54,7 @@
                 <p id="agendamentoMsg" class="page-subtitle" style="color:var(--danger);"></p>
                 
                 <div class="actions-group">
-                    <button type="submit">Confirmar Agendamento</button>
+                    <button type="submit">Confirmar agendamento</button>
                     <button type="button" id="btnFecharModal" class="btn-secondary">Cancelar</button>
                 </div>
             </form>

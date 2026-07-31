@@ -387,7 +387,7 @@ function criarCardPet(pet) {
             <h4> ${pet.name}</h4>
             <p class="mt-5">${pet.specie} (${pet.breed})</p>
         </div>
-        <button class="btn-secondary" onclick="window.location.href='petProfile.html?id=${pet.id}'">Ver Perfil</button>
+        <button class="btn-secondary" onclick="window.location.href='petProfile.html?id=${pet.id}'">Ver perfil</button>
     `;
     return card;
 }
@@ -484,7 +484,7 @@ function criarCardSitter(sitter) {
             <p class="mt-8">${sitter.specialty || 'Disponível para cuidados'}</p>
             <p class="price-tag">${precoTexto}</p>
         </div>
-        <button onclick="window.location.href='petSitterProfile.html?id=${sitter.id}'">Agendar Serviço</button>
+        <button onclick="window.location.href='petSitterProfile.html?id=${sitter.id}'">Agendar serviço</button>
     `;
     return card;
 }
