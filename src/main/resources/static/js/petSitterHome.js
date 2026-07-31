@@ -1,6 +1,71 @@
 const token = localStorage.getItem("token");
 let perfilSitterId = null;
 
+const itensPorPaginaSolicitacoes = 6;
+let paginaAtualSolicitacoes = 1;
+let solicitacoesCompleto = [];
+
+function renderPaginaSolicitacoes() {
+    const lista = document.getElementById("solicitacoesLista");
+    if (!lista) return;
+
+    const inicio = (paginaAtualSolicitacoes - 1) * itensPorPaginaSolicitacoes;
+    const fim = inicio + itensPorPaginaSolicitacoes;
+    const pagina = solicitacoesCompleto.slice(inicio, fim);
+
+    lista.innerHTML = "";
+
+    pagina.forEach(a => {
+        let dataFormatada = a.serviceDate || "-";
+        if (a.serviceDate) {
+            const parts = a.serviceDate.split('-');
+            if (parts.length === 3) dataFormatada = `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        const card = document.createElement("div");
+        card.className = "content-card";
+        card.innerHTML = `
+            <div class="flex-between">
+                <div>
+                    <h4 class="mb-5">${a.serviceName || "-"}</h4>
+                    <p><strong>Tutor:</strong> ${a.petOwnerName || "-"}</p>
+                    <p><strong>Pet:</strong> ${a.petName || "-"}</p>
+                    <p><strong>Data:</strong> ${dataFormatada} às ${a.serviceTime ? a.serviceTime.slice(0,5) : "-"}</p>
+                </div>
+                <span class="status-badge pendente">${a.status || "-"}</span>
+            </div>
+            <button class="btn-secondary mt-5" onclick="window.location.href='petSitterAppointmentHistory.html'">Gerenciar</button>
+        `;
+        lista.appendChild(card);
+    });
+
+    atualizarPaginacaoSolicitacoes();
+}
+
+function atualizarPaginacaoSolicitacoes() {
+    const paginacao = document.getElementById("paginacaoSolicitacoes");
+    const infoPagina = document.getElementById("infoPaginaSolicitacoes");
+    const btnAnterior = document.getElementById("btnSolicitacaoAnterior");
+    const btnProxima = document.getElementById("btnSolicitacaoProxima");
+
+    if (!paginacao || !infoPagina || !btnAnterior || !btnProxima) return;
+
+    const totalPaginas = Math.max(
+        1,
+        Math.ceil(solicitacoesCompleto.length / itensPorPaginaSolicitacoes)
+    );
+
+    if (solicitacoesCompleto.length === 0) {
+        paginacao.classList.add("hidden");
+        return;
+    }
+
+    paginacao.classList.remove("hidden");
+    infoPagina.textContent = `Página ${paginaAtualSolicitacoes} de ${totalPaginas}`;
+    btnAnterior.disabled = paginaAtualSolicitacoes === 1;
+    btnProxima.disabled = paginaAtualSolicitacoes >= totalPaginas;
+}
+
 document.addEventListener("DOMContentLoaded", async function () {
     if (!token) {
         window.location.href = "login.html";
@@ -26,6 +91,21 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
+    document.getElementById("btnSolicitacaoAnterior")?.addEventListener("click", () => {
+        if (paginaAtualSolicitacoes > 1) {
+            paginaAtualSolicitacoes--;
+            renderPaginaSolicitacoes();
+        }
+    });
+
+    document.getElementById("btnSolicitacaoProxima")?.addEventListener("click", () => {
+        const total = Math.ceil(solicitacoesCompleto.length / itensPorPaginaSolicitacoes);
+        if (paginaAtualSolicitacoes < total) {
+            paginaAtualSolicitacoes++;
+            renderPaginaSolicitacoes();
+        }
+    });
+
     // 1. DADOS DO PERFIL E NOME NA NAVBAR
     try {
         const res = await fetch(`${BASE_URL}/petsitters/me`, { headers: { Authorization: `Bearer ${token}` } });
@@ -37,7 +117,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             if (sitter.specialty) { 
                 perfilSitterId = sitter.id;
-                if (btnCriarPerfil) btnCriarPerfil.innerHTML = "Editar Serviços";
+                if (btnCriarPerfil) btnCriarPerfil.innerHTML = "Editar serviços";
                 if (btnVerPerfil && sitter.id != null) {
                     btnVerPerfil.classList.remove("hidden");
                 }
@@ -64,35 +144,18 @@ document.addEventListener("DOMContentLoaded", async function () {
         if(document.getElementById('totalPendentes')) document.getElementById('totalPendentes').textContent = pendentesArr.length;
         if(document.getElementById('totalConcluidos')) document.getElementById('totalConcluidos').textContent = concluidosArr.length;
 
-        lista.innerHTML = "";
         if (pendentesArr.length === 0) { 
+            lista.innerHTML = "";
             msg.textContent = "Você não tem solicitações pendentes no momento. Aproveite o descanso!"; 
+            atualizarPaginacaoSolicitacoes();
             return; 
         }
 
         msg.textContent = "";
-        pendentesArr.forEach(a => {
-            let dataFormatada = a.serviceDate || "-";
-            if (a.serviceDate) {
-                const parts = a.serviceDate.split('-');
-                if (parts.length === 3) dataFormatada = `${parts[2]}/${parts[1]}/${parts[0]}`;
-            }
 
-            const card = document.createElement("div");
-            card.className = "content-card";
-            card.innerHTML = `
-                <div class="flex-between">
-                    <div>
-                        <h4 class="mb-5">${a.serviceName || "-"}</h4>
-                        <p><strong>Tutor:</strong> ${a.petOwnerName || "-"}</p>
-                        <p><strong>Pet:</strong> ${a.petName || "-"}</p>
-                        <p><strong>Data:</strong> ${dataFormatada} às ${a.serviceTime ? a.serviceTime.slice(0,5) : "-"}</p>
-                    </div>
-                    <span class="status-badge pendente">${a.status || "-"}</span>
-                </div>
-                <button class="btn-secondary mt-5" onclick="window.location.href='petSitterAppointmentHistory.html'">Gerenciar</button>
-            `;
-            lista.appendChild(card);
-        });
+        solicitacoesCompleto = pendentesArr;
+        paginaAtualSolicitacoes = 1;
+
+        renderPaginaSolicitacoes();
     } catch (e) { document.getElementById("solicitacoesMsg").textContent = "Erro de conexão."; }
 });

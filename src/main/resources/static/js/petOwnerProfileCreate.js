@@ -14,6 +14,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     const inputFoto = document.getElementById("photo");
     const photoError = document.getElementById("photoError");
     const preview = document.getElementById("preview");
+    const submitBtn = form?.querySelector("button[type='submit']");
+
+    // Controla se o tutor já tem perfil (editar) ou não (criar)
+    let perfilExistente = false;
+    let perfilId = null;
 
     const showPhotoError = message => {
         if (photoError) {
@@ -22,17 +27,52 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     };
 
-    // Carrega os dados do tutor
+    // Mensagem inline do formulário (sucesso/erro), no lugar de alert()
+    let formMessage = document.getElementById("formMessage");
+    if (!formMessage && form) {
+        formMessage = document.createElement("p");
+        formMessage.id = "formMessage";
+        formMessage.className = "form-message";
+        form.appendChild(formMessage);
+    }
+
+    const showFormMessage = (message, type = "info") => {
+        if (!formMessage) return;
+
+        formMessage.textContent = message;
+        formMessage.className = message
+            ? `form-message show ${type}`
+            : "form-message";
+    };
+
+    // Carrega os dados do tutor, se existirem
     try {
         const response = await fetch(`${BASE_URL}/petowners/me`, {
             headers: { Authorization: `Bearer ${token}` }
         });
 
-        if (response.ok) {
+        if (response.status === 401 || response.status === 403) {
+            localStorage.removeItem("token");
+            window.location.href = "login.html";
+            return;
+        }
+
+        if (response.status === 404) {
+            // Tutor ainda não tem perfil: formulário fica em modo "criar"
+            perfilExistente = false;
+            if (preview) preview.src = "../assets/image.png";
+            if (submitBtn) submitBtn.textContent = "Criar Perfil";
+        } else if (response.ok) {
             const tutor = await response.json();
-            inputNome.value = tutor.nome || "";
-            inputEmail.value = tutor.email || "";
-            inputTelefone.value = tutor.telefone || "";
+
+            perfilExistente = true;
+            perfilId = tutor.id;
+
+            if (inputNome) inputNome.value = tutor.name || tutor.nome || "";
+            if (inputEmail) inputEmail.value = tutor.email || "";
+            if (inputTelefone) inputTelefone.value = tutor.phone || tutor.telefone || "";
+
+            if (submitBtn) submitBtn.textContent = "Salvar";
 
             if (tutor.id) {
                 try {
@@ -41,19 +81,19 @@ document.addEventListener("DOMContentLoaded", async () => {
                     });
                     if (photoResponse.ok) {
                         const blob = await photoResponse.blob();
-                        preview.src = URL.createObjectURL(blob);
-                    } else {
+                        if (preview) preview.src = URL.createObjectURL(blob);
+                    } else if (preview) {
                         preview.src = "../assets/image.png";
                     }
                 } catch (err) {
                     console.warn("Não foi possível carregar a foto do tutor:", err);
-                    preview.src = "../assets/image.png";
+                    if (preview) preview.src = "../assets/image.png";
                 }
-            } else {
+            } else if (preview) {
                 preview.src = "../assets/image.png";
             }
         } else {
-            // API did not return owner data
+            // Resposta inesperada da API
             if (preview) preview.src = "../assets/image.png";
         }
     } catch (e) {
@@ -82,13 +122,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    // Salvar
+    // Salvar (cria ou edita, dependendo se o perfil já existe)
     if (form) {
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
+
+            showFormMessage("");
+
             const formData = new FormData();
-            formData.append("phone", inputTelefone.value);
             formData.append("name", inputNome.value);
+            formData.append("email", inputEmail.value);
+            formData.append("phone", inputTelefone.value);
+
             if (inputFoto.files.length) {
                 const file = inputFoto.files[0];
                 if (file.size > MAX_PHOTO_SIZE) {
@@ -105,16 +150,24 @@ document.addEventListener("DOMContentLoaded", async () => {
                     headers: { Authorization: `Bearer ${token}` },
                     body: formData
                 });
+
                 if (response.ok) {
-                    alert("Perfil atualizado com sucesso!");
-                    window.location.href = "petOwnerHome.html";
+                    showFormMessage(
+                        perfilExistente
+                            ? "Perfil atualizado com sucesso!"
+                            : "Perfil criado com sucesso!",
+                        "success"
+                    );
+                    setTimeout(() => {
+                        window.location.href = "petOwnerHome.html";
+                    }, 1200);
                 } else {
                     const erro = await response.text();
-                    alert(erro);
+                    showFormMessage(erro || "Não foi possível salvar o perfil.", "error");
                 }
             } catch (err) {
                 console.error(err);
-                alert("Erro ao conectar ao servidor.");
+                showFormMessage("Erro ao conectar ao servidor.", "error");
             }
         });
     }

@@ -89,7 +89,7 @@ public class LoginController {
 		@PostMapping("/register")
 		public ResponseEntity<?> register(@RequestBody @Valid RegisterDTO registerDTO) {
 			       if (userRepository.findByEmail(registerDTO.email()).isPresent()) {
-				       return ResponseEntity.badRequest().body("Email already registered");
+				       return ResponseEntity.badRequest().body("Email já registrado");
 			       }
 
 			       String encryptedPassword = new BCryptPasswordEncoder().encode(registerDTO.password());

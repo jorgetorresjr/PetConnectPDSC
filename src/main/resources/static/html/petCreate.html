@@ -3,23 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <title>Cadastrar Pet - PetConnect</title>
+    <link rel="icon" type="image/png" href="../assets/image 24.png">
     <link rel="stylesheet" href="../css/style.css?v=12">
 </head>
 <body>
-
-<nav class="navbar">
-    <div class="nav-brand">
-        <img src="../img/Logo_PetConnect.png" alt="Logo">
-        <span>PetConnect</span>
-    </div>
-
-    <button id="btnLogout" class="btn-danger">Sair</button>
-</nav>
+   <site-navbar base="../"></site-navbar>
 
 <div class="dashboard-container">
 
     <button onclick="history.back()" class="btn-back">
-        ⬅ Voltar
+    Voltar
     </button>
 
     <div class="form-card">
@@ -35,47 +28,43 @@
                 type="text"
                 id="nome"
                 name="nome"
+                minlength="2" maxlength="90"
                 required
                 placeholder="Nome do seu pet"
-                maxlength="100">
+                pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s]+" title="Informe apenas letras e espaços.">
 
             <div class="form-grid">
 
                 <div>
-                    <label for="especie">Espécie:</label>
-                    <input
-                        type="text"
-                        id="especie"
-                        name="especie"
-                        required
-                        placeholder="Ex: Cachorro"
-                        maxlength="50">
-                </div>
+                    <label for="especie">Espécie</label>
+                    <select id="especie" name="especie" required>
+                        <option value="" disabled selected>Selecione a espécie</option>
+                        <option value="Cachorro">Cachorro</option>
+                        <option value="Gato">Gato</option>
+                    </select> </div>
 
                 <div>
-                    <label for="raca">Raça:</label>
-                    <input
-                        type="text"
-                        id="raca"
-                        name="raca"
-                        required
-                        placeholder="Ex: Poodle"
-                        maxlength="50">
+                    <label for="raca">Porte</label>
+                    <select id="raca" name="raca" required>
+                        <option value="" disabled selected>Selecione o porte</option>
+                        <option value="Pequeno">Pequeno</option>
+                        <option value="Médio">Médio</option>
+                        <option value="Grande">Grande</option>
+                    </select>
                 </div>
 
-            </div>
-
-            <label for="idade">Idade:</label>
+                </div>
+ <label for="idade">Idade:</label>
             <input
                 type="number"
                 id="idade"
                 name="idade"
                 required
-                placeholder="Idade em anos"
+                placeholder="Idade em anos. Informe 0 se for filhote."
                 min="0"
-                max="150">
+                max="50">
 
-            <label for="photo">Foto do Pet:</label>
+            <label for="photo">Foto do pet:</label>
             <input
                 type="file"
                 id="photo"
@@ -96,16 +85,26 @@
             <button
                 type="submit"
                 class="btn-block mt-20">
-                Salvar Pet
+                Salvar
             </button>
 
-            <div id="pet-create-errors" style="display:none; background-color: #ffe0e0; color: rgb(4, 4, 4); padding: 12px; border-radius: 4px; margin-top: 15px; font-size: 14px; white-space: pre-line;"></div>
-
+            <div id="pet-create-errors"
+     style="display:none; padding:12px; border-radius:4px; margin-top:15px; white-space:pre-line;">
+</div>
         </form>
+            </div>
+                </div>
+                
+                </div>
+
+            </div>
+
+           
 
     </div>
 
 </div>
+  <site-footer></site-footer>
 <script>
   // Validação em tempo real para limitar idade máxima
   document.getElementById("idade").addEventListener("input", function() {
@@ -116,6 +115,7 @@
 </script>
 <script src="../js/auth.js"></script>
 <script src="../js/petCreate.js"></script>
+<script src="../js/components.js"></script>
 
 </body>
 </html>

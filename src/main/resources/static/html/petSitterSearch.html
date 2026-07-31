@@ -3,19 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <title>Buscar pet sitteres - PetConnect</title>
+    <link rel="icon" type="image/png" href="../assets/image 24.png">
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-brand">
-            <img src="../img/Logo_PetConnect.png" alt="Logo">
-            <span>PetConnect</span>
-        </div>
-        <button id="btnLogout" class="btn-danger">Sair</button>
-    </nav>
+    <site-navbar base="../"></site-navbar>
 
     <div class="dashboard-container">
-        <button onclick="history.back()" class="btn-back">⬅ Voltar</button>
+        <button onclick="history.back()" class="btn-back">Voltar</button>
         
         <h2 class="page-title">Buscar Pet Sitters</h2>
 
@@ -36,5 +31,7 @@
     <script>
         setTimeout(() => { if (typeof setupLogoutButton === 'function') setupLogoutButton(); }, 500);
     </script>
+      <site-footer></site-footer>
 </body>
+<script src="../js/components.js"></script>
 </html>

@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Perfil Profissional - PetConnect</title>
+    <link rel="icon" type="image/png" href="../assets/image 24.png">
     <link rel="stylesheet" href="../css/style.css?v=12">
 </head>
 <body class="petsitter-theme">
@@ -16,19 +17,19 @@
 </nav>
 
 <div class="dashboard-container">
-    <button onclick="history.back()" class="btn-back">⬅ Voltar</button>
+    <button onclick="history.back()" class="btn-back">Voltar</button>
 
     <div class="form-card">
-        <h2 class="mb-25" style="text-align: center;">Complete seu Perfil Profissional</h2>
+        <h2 class="mb-25" style="text-align: center;">Complete seu perfil profissional</h2>
         <form id="petSitterProfileForm" enctype="multipart/form-data">
             
-            <label>Especialidade Principal:</label>
+            <label>Especialidade:</label>
             <input type="text" id="specialty" name="specialty" required placeholder="Ex: Especialista em cães de grande porte" maxlength="100">
             
             <label>Certificados / Formações:</label>
             <input type="text" id="certificates" name="certificates" placeholder="Ex: Curso de Primeiros Socorros" maxlength="200">
             
-            <label>Serviços Oferecidos:</label>
+            <label>Serviços oferecidos:</label>
            <div id="servicesCheckboxes" class="checkbox-grid">
     <div class="loading-services">
         Carregando serviços...
@@ -52,25 +53,46 @@
 
             <div class="form-grid">
                 <div>
-                    <label>Horário Início:</label>
+                    <label>Horário início:</label>
                     <input type="time" id="horarioInicio" name="horarioInicio">
                 </div>
                 <div>
-                    <label>Horário Fim:</label>
+                    <label>Horário fim:</label>
                     <input type="time" id="horarioFim" name="horarioFim">
                 </div>
             </div>
 
-            <label>Foto de Perfil:</label>
+            <label>Foto de perfil:</label>
             <input type="file" id="photo" name="photo" accept="image/*">
             <p id="photoError" class="page-subtitle" style="color: var(--danger); display: none; margin-top: 10px;"></p>
             <div style="text-align:center; margin-top:20px;">
                 <img id="photoPreview" src="../assets/image.png" alt="Preview da foto" style="width:140px;height:140px;border-radius:50%;object-fit:cover;border:2px solid #ddd;">
             </div>
             
-            <button type="submit" class="btn-block mt-20">Salvar Perfil</button>
+            <button type="submit" class="btn-block mt-20">Salvar</button>
         </form>
     </div>
+</div>
+<!-- Modal Global -->
+
+<div id="modalMessage" class="modal-overlay hidden">
+
+    <div class="modal-content minimal-modal">
+
+        <h3 id="modalTitle"></h3>
+
+        <p id="modalText"></p>
+
+        <button
+            id="btnCloseModal"
+            class="btn">
+
+            OK
+
+        </button>
+
+    </div>
+
 </div>
 
 <script src="../js/auth.js" defer></script>
@@ -85,5 +107,7 @@
     }
   });
 </script>
+  <site-footer></site-footer>
 </body>
+<script src="../js/components.js"></script>
 </html>

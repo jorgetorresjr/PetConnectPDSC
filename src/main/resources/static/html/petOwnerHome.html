@@ -5,104 +5,258 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PetConnect - Área do Tutor</title>
+
+    <link rel="icon" type="image/png" href="../assets/image 24.png">
     <link rel="stylesheet" href="../css/style.css?v=11">
 </head>
 
 <body>
 
-    <nav class="navbar">
-        <div class="nav-brand">
-            <img src="../img/Logo_PetConnect.png" alt="Logo">
-            <span>PetConnect</span>
-        </div>
-        <div class="nav-user-zone">
-            <span><span id="userNameDisplay"></span> Tutor</span>
-            <button id="btnLogout" class="btn-outline">Sair</button>
-        </div>
-    </nav>
+    <site-navbar base="../"></site-navbar>
 
-    <div class="dashboard-container">
-        <h1 class="page-title">Olá, Tutor! </h1>
-        <p class="page-subtitle">Gerencie seus pets e encontre pet sitteres qualificados.</p>
+    <main class="dashboard-container">
 
-        <div class="metrics-grid">
+        <!-- Cabeçalho -->
+        <section class="page-header">
+
+            <div>
+                <h1 class="page-title">Olá, Tutor!</h1>
+                <p class="page-subtitle">
+                    Gerencie seus pets e encontre pet sitteres qualificados.
+                </p>
+            </div>
+
+            <div class="actions-group">
+                <button id="criarPerfilBtn">
+                    Criar perfil
+                </button>
+
+                <button id="cadastrarPetBtn">
+                    Novo pet
+                </button>
+
+                <button
+                    id="btnToggleBusca"
+                    class="btn-secondary">
+
+                    Buscar pet sitter
+
+                </button>
+
+                <button
+                    id="btnAbrirHistorico"
+                    class="btn-secondary">
+
+                    Histórico de agendamentos
+
+                </button>
+            </div>
+
+        </section>
+
+        <hr class="hr-divider">
+
+        <!-- Indicadores -->
+        <section class="metrics-grid">
+
             <div class="info-card">
                 <h3>🐶 Pets</h3>
                 <p id="totalPets" class="metric-value">--</p>
             </div>
+
             <div class="info-card">
                 <h3>📅 Agendamentos</h3>
                 <p id="totalAgenda" class="metric-value">--</p>
             </div>
+
             <div class="info-card">
                 <h3>⏳ Pendentes</h3>
                 <p id="totalPendentes" class="metric-value">--</p>
             </div>
+
             <div class="info-card">
                 <h3>✔ Finalizados</h3>
                 <p id="totalFinalizados" class="metric-value">--</p>
             </div>
-        </div>
 
-        <div class="actions-group">
-            <button id="criarPerfilBtn"> Criar Perfil</button>
-            <button id="cadastrarPetBtn"> Novo Pet</button>
-            <button id="btnToggleBusca" class="btn-secondary"> Buscar Pet Sitter</button>
-            <button id="btnAbrirHistorico" class="btn-secondary"> Histórico de Agendamentos</button>
-        </div>
+        </section>
 
-        <div id="secaoBuscaSitter" class="search-box-wrapper hidden">
-            <h3 class="mb-15">Encontre o Pet Sitter Perfeito</h3>
+        <!-- Busca -->
+        <section
+            id="secaoBuscaSitter"
+            class="search-box-wrapper hidden">
+
+            <h3 class="mb-15">
+                Encontrar Pet Sitter
+            </h3>
+
             <div class="search-controls">
-                <input type="text" id="buscaSitter" placeholder="Digite o serviço desejado (ex: Passeio)">
-                <button id="btnBuscarSitter">Buscar</button>
-                <button id="btnLimparBusca" class="btn-secondary">Limpar Filtro</button>
+
+                <input
+                    type="text"
+                    id="buscaSitter"
+                    placeholder="Digite o serviço desejado (ex: Passeio)">
+
+                <button id="btnBuscarSitter">
+                    Buscar
+                </button>
+
+                <button
+                    id="btnLimparBusca"
+                    class="btn-secondary">
+
+                    Limpar filtro
+
+                </button>
+
             </div>
-        </div>
+
+        </section>
+
+        <!-- Pets -->
+        <section class="dashboard-section">
+
+            <div class="flex-between mb-15">
+
+                <h2 class="section-heading">
+                    🐾 Meus Pets
+                </h2>
+
+            </div>
+
+            <div
+                id="petsLista"
+                class="card-grid">
+
+                <p class="page-subtitle">
+                    Carregando seus pets...
+                </p>
+
+            </div>
+
+            <div id="paginacaoPets" class="pagination-controls hidden">
+                <button type="button" id="btnPetAnterior">&lt;</button>
+                <span id="infoPaginaPets" class="page-info"></span>
+                <button type="button" id="btnPetProxima">&gt;</button>
+            </div>
+
+        </section>
 
         <hr class="hr-divider">
 
-        <h3 class="section-heading mb-15">🐾 Meus Pets Cadastrados</h3>
-        <div id="petsLista" class="card-grid mb-40">
-            <p class="page-subtitle">Carregando seus pets...</p>
-        </div>
+        <!-- Pet Sitters -->
+        <section class="dashboard-section">
 
-        <h3 class="section-heading">✨ pet sitteres Disponíveis</h3>
-        <div id="sittersLista" class="card-grid">
-            <p class="page-subtitle">Carregando profissionais da sua região...</p>
-        </div>
-    </div>
+            <div class="flex-between mb-15">
 
-    <div id="modalHistorico" class="modal-overlay hidden">
+                <h2 class="section-heading">
+                    ✨ Pet Sitters Disponíveis
+                </h2>
+
+            </div>
+
+            <div
+                id="sittersLista"
+                class="card-grid">
+
+                <p class="page-subtitle">
+                    Carregando profissionais da sua região...
+                </p>
+
+            </div>
+
+            <div id="paginacaoSitters" class="pagination-controls hidden">
+                <button type="button" id="btnSitterAnterior">&lt;</button>
+                <span id="infoPaginaSitters" class="page-info"></span>
+                <button type="button" id="btnSitterProxima">&gt;</button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Histórico -->
+
+    <div
+        id="modalHistorico"
+        class="modal-overlay hidden">
+
         <div class="modal-content">
 
-            <span id="fecharModalHistorico" class="fechar">
+            <span
+                id="fecharModalHistorico"
+                class="fechar">
+
                 &times;
+
             </span>
 
-            <h3>📜 Histórico de Agendamentos</h3>
+            <h3>
+                📜 Histórico de Agendamentos
+            </h3>
 
-            <div id="historicoLista" class="mt-20">
+            <div
+                id="historicoLista"
+                class="mt-20">
             </div>
 
-            <div id="paginacao" class="pagination-container">
+            <div
+                id="paginacao"
+                class="pagination-container">
 
-                <button type="button" id="btnPaginaAnterior">
-                    < </button>
+                <button
+                    type="button"
+                    id="btnPaginaAnterior">
 
-                        <span id="infoPagina"></span>
+                    <
 
-                        <button type="button" id="btnProximaPagina">
-                            >
-                        </button>
+                </button>
+
+                <span id="infoPagina"></span>
+
+                <button
+                    type="button"
+                    id="btnProximaPagina">
+
+                    >
+
+                </button>
 
             </div>
 
         </div>
+
     </div>
+
+    <!-- Modal -->
+
+    <div
+        id="modalMessage"
+        class="modal-overlay hidden">
+
+        <div class="modal-content minimal-modal">
+
+            <h3 id="modalTitle"></h3>
+
+            <p id="modalText"></p>
+
+            <button
+                id="btnCloseModal"
+                class="btn">
+
+                OK
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <site-footer></site-footer>
 
     <script src="../js/auth.js" defer></script>
     <script src="../js/petOwnerHome.js" defer></script>
+    <script src="../js/components.js"></script>
 
 </body>
 

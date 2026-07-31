@@ -43,12 +43,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                 <div class="profile-info">
                     <p><strong>Nome:</strong> ${pet.name}</p>
                     <p><strong>Espécie:</strong> ${pet.specie}</p>
-                    <p><strong>Raça:</strong> ${pet.breed || "-"}</p>
+                    <p><strong>Porte:</strong> ${pet.breed || "-"}</p>
                     <p><strong>Idade:</strong> ${pet.age} ano(s)</p>
                     <p><strong>Observações:</strong> ${pet.observations || "-"}</p>
                 </div>
             </div>
-            <button id="editarPetBtn" class="btn-block mt-20">Editar Pet</button>
+           
         `;
 
         const petPhoto = document.getElementById("petPhoto");

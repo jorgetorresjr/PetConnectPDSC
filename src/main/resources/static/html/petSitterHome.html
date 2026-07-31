@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PetConnect - Área do Profissional</title>
+    <link rel="icon" type="image/png" href="../assets/image 24.png">
     <link rel="stylesheet" href="../css/style.css?v=11">
 </head>
 <body class="petsitter-theme">
@@ -43,20 +44,28 @@
     </div>
 
     <div class="actions-group">
-        <button id="criarPerfilBtn"> Criar Perfil</button>
-        <button id="btnHistorico">Histórico de Agendamentos</button>
+        <button id="criarPerfilBtn"> Criar perfil</button>
+        <button id="btnHistorico">Histórico de agendamentos</button>
     </div>
 
     <hr class="hr-divider">
 
     <h2 class="section-heading">🔔 Solicitações de Atendimento Recebidas</h2>
     <p id="solicitacoesMsg" class="page-subtitle">Carregando novas solicitações...</p>
-    
+
     <div id="solicitacoesLista" class="card-grid">
     </div>
-</div>
 
+    <div id="paginacaoSolicitacoes" class="pagination-controls hidden">
+        <button type="button" id="btnSolicitacaoAnterior">&lt;</button>
+        <span id="infoPaginaSolicitacoes" class="page-info"></span>
+        <button type="button" id="btnSolicitacaoProxima">&gt;</button>
+    </div>
+
+</div>
+  <site-footer></site-footer>
 <script src="../js/auth.js" defer></script>
 <script src="../js/petSitterHome.js" defer></script>
+<script src="../js/components.js"></script>
 </body>
 </html>

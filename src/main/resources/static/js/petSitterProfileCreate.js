@@ -1,6 +1,54 @@
+/* ===========================
+   MODAL
+=========================== */
+
+function showModal(title, message, type = "info") {
+
+    const modal = document.getElementById("modalMessage");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
+    const modalContent = modal?.querySelector(".modal-content");
+
+    if (!modal || !modalTitle || !modalText || !modalContent) {
+        console.error("Modal não encontrado.");
+        return;
+    }
+
+    modalTitle.textContent = title;
+    modalText.textContent = message;
+
+    modalContent.classList.remove(
+        "popup-success",
+        "popup-error",
+        "popup-warning",
+        "popup-info"
+    );
+
+    modalContent.classList.add(`popup-${type}`);
+
+    modal.classList.remove("hidden");
+}
+
+function closeModal() {
+
+    document
+        .getElementById("modalMessage")
+        ?.classList.add("hidden");
+
+}
+
 document.addEventListener('DOMContentLoaded', async function () {
+    document.getElementById("btnCloseModal")
+        ?.addEventListener("click", closeModal);
+
+    document.getElementById("modalMessage")
+        ?.addEventListener("click", (e) => {
+            if (e.target.id === "modalMessage") {
+                closeModal();
+            }
+        });
     const servicesCheckboxesDiv = document.getElementById('servicesCheckboxes');
-  
+
     const servicePricesDiv = document.getElementById('servicePrices');
     if (servicesCheckboxesDiv && servicePricesDiv) {
         servicesCheckboxesDiv.querySelectorAll('input[type="checkbox"]').forEach(cb => {
@@ -78,8 +126,8 @@ document.addEventListener('DOMContentLoaded', async function () {
             previewImage.src = URL.createObjectURL(file);
         });
     }
-       await carregarServicos();
-       
+    await carregarServicos();
+
     if (token) {
         try {
             const response = await fetch(`${BASE_URL}/petsitters/me`, {
@@ -136,12 +184,21 @@ document.addEventListener('DOMContentLoaded', async function () {
                 if (sitter.servicePrices) {
                     try {
                         const prices = JSON.parse(sitter.servicePrices);
-                        Object.entries(prices).forEach(([nomeServico, preco]) => {
-                            const checkbox = document.querySelector(`#servicesCheckboxes input[data-name='${nomeServico}']`);
+                        Object.entries(prices).forEach(([serviceId, preco]) => {
+
+                            const checkbox =
+                                document.querySelector(
+                                    `#servicesCheckboxes input[data-id='${serviceId}']`
+                                );
+
                             if (checkbox) {
+
                                 checkbox.checked = true;
-                                checkbox.dispatchEvent(new Event('change'));
-                                const priceInput = document.getElementById(`preco_${nomeServico}`);
+                                checkbox.dispatchEvent(new Event("change"));
+
+                                const priceInput =
+                                    document.getElementById(`preco_${serviceId}`);
+
                                 if (priceInput) {
                                     priceInput.value = preco;
                                 }
@@ -213,21 +270,44 @@ document.addEventListener('DOMContentLoaded', async function () {
                 }
 
                 if (response.ok) {
-                    alert('Dados salvos com sucesso!');
+                    //alert('Dados salvos com sucesso!');
                     //form.reset();
                     // servicePricesDiv.innerHTML = '';
+
+                    showModal(
+                        "Sucesso",
+                        "Dados salvos com sucesso.",
+                        "success"
+                    );
+
+                    setTimeout(() => {
+                        window.location.href = "../html/petSitterHome.html";
+                    }, 1800);
                     window.location.href = '../html/petSitterHome.html';
                 } else {
                     const error = await response.text();
-                    alert('Atenção:\n' + error);
+                    //alert('Atenção:\n' + error);
+
+
+                    showModal(
+                        "Atenção",
+                        error || "Não foi possível salvar os dados.",
+                        "warning"
+                    );
                 }
             } catch (err) {
-                alert('Erro de conexão com o servidor.');
+                console.error(err);
+
+                showModal(
+                    "Erro",
+                    "Não foi possível carregar seu perfil.",
+                    "error"
+                );
             }
         });
     }
 
-   
+
 });
 
 async function carregarServicos() {
@@ -296,7 +376,13 @@ function configurarEventosServicos() {
 
                 input.addEventListener('change', function () {
                     if (parseFloat(this.value) < precoBase) {
-                        alert(`O valor mínimo para ${serviceName} é R$ ${precoBase}`);
+                        //alert(`O valor mínimo para ${serviceName} é R$ ${precoBase}`);
+                        showModal(
+                            "Preço inválido",
+                            `O valor mínimo para ${serviceName} é R$ ${precoBase.toFixed(2)}.`,
+                            "warning"
+                        );
+
                         this.value = precoBase;
                     }
                 });

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Privacidade - PetConnect</title>
+    <link rel="icon" type="image/png" href="../assets/image 24.png">
+    <link rel="stylesheet" href="../css/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link 
+        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+</head>
+
+
+<body>
+
+
+<site-navbar base="../"></site-navbar>
+
+
+
+<main class="container">
+
+
+<section class="content-card fade-in">
+
+
+    <h1 class="page-title">
+        Política de Privacidade
+    </h1>
+
+
+    <p class="page-subtitle">
+        Saiba como o PetConnect coleta, utiliza e protege seus dados.
+    </p>
+
+
+
+    <div class="institutional-section">
+
+
+        <h3 class="section-heading">
+            Coleta de informações
+        </h3>
+
+
+        <p>
+            O PetConnect coleta apenas informações necessárias para
+            permitir o funcionamento da plataforma, criação de contas
+            e prestação dos serviços oferecidos.
+        </p>
+
+
+        <p>
+            Entre os dados coletados podem estar informações cadastrais,
+            dados de contato e informações relacionadas aos serviços
+            utilizados.
+        </p>
+
+
+
+        <h3 class="section-heading">
+            Uso dos dados
+        </h3>
+
+
+        <p>
+            As informações são utilizadas para melhorar a experiência
+            dos usuários, permitir a comunicação entre tutores e
+            Pet Sitters e garantir o funcionamento seguro da plataforma.
+        </p>
+
+
+
+        <h3 class="section-heading">
+            Segurança das informações
+        </h3>
+
+
+        <p>
+            Adotamos medidas técnicas e administrativas para proteger
+            os dados dos usuários contra acessos não autorizados,
+            alterações indevidas ou divulgação inadequada.
+        </p>
+
+
+
+        <h3 class="section-heading">
+            Direitos do usuário
+        </h3>
+
+
+        <p>
+            O usuário pode solicitar atualização, correção ou exclusão
+            de seus dados pessoais conforme as normas de proteção
+            de dados aplicáveis.
+        </p>
+
+
+
+        <h3 class="section-heading">
+            Atualizações desta política
+        </h3>
+
+
+        <p>
+            Esta política poderá ser atualizada para refletir melhorias
+            na segurança, funcionamento da plataforma e mudanças
+            regulatórias.
+        </p>
+
+
+
+    </div>
+
+
+</section>
+
+
+</main>
+
+
+  <site-footer></site-footer>
+
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const btnLoginHeader = document.getElementById("btnLoginHeader");
+
+    const token = localStorage.getItem("token");
+
+
+    if (token && btnLoginHeader) {
+
+        btnLoginHeader.style.display = "none";
+
+    }
+
+});
+
+</script>
+
+
+</body>
+
+</html>
+<script src="../js/components.js"></script>

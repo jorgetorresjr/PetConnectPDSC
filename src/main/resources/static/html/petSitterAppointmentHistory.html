@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Histórico de Agendamentos - PetConnect</title>
+    <link rel="icon" type="image/png" href="../assets/image 24.png">
     <link rel="stylesheet" href="../css/style.css?v=12">
 </head>
 <body class="petsitter-theme">
@@ -16,7 +17,7 @@
 </nav>
 
 <div class="dashboard-container">
-    <button onclick="history.back()" class="btn-back">⬅ Voltar</button>
+    <button onclick="history.back()" class="btn-back">Voltar</button>
     
     <h1 class="page-title">Histórico de Agendamentos</h1>
     <p id="historicoMsg" class="page-subtitle">Carregando...</p>
@@ -25,12 +26,13 @@
 </div>
 
 <div id="paginacao" class="pagination-controls hidden">
-    <button id="btnPaginaAnterior" class="btn-secondary">Anterior</button>
+    <button id="btnPaginaAnterior" class="btn-secondary"><p><</p></button>
     <span id="infoPagina" class="page-info"></span>
-    <button id="btnProximaPagina" class="btn-secondary">Próxima</button>
+    <button id="btnProximaPagina" class="btn-secondary"><p>></p></button>
 </div>
-
+  <site-footer></site-footer>
 <script src="../js/petSitterAppointmentHistory.js" defer></script>
 <script src="../js/auth.js" defer></script>
+<script src="../js/components.js"></script>
 </body>
 </html>

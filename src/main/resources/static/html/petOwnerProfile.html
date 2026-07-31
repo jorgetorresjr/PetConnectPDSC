@@ -1,37 +1,58 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Perfil do Tutor - PetConnect</title>
+
+    <link rel="icon" type="image/png" href="../assets/image 24.png">
     <link rel="stylesheet" href="../css/style.css?v=12">
 </head>
-<body>
-    <nav class="navbar">
-        <div class="nav-brand">
-            <img src="../img/Logo_PetConnect.png" alt="Logo">
-            <span>PetConnect</span>
-        </div>
-        <div class="nav-user-zone">
-            <button id="btnLogout" class="btn-danger">Sair</button>
-        </div>
-    </nav>
 
-    <div class="dashboard-container">
-        <button onclick="history.back()" class="btn-back">⬅ Voltar</button>
+<body class="petowner-theme">
+
+   <site-navbar base="../"></site-navbar>
+
+    <main class="container">
+
         
-        <h1 class="page-title">Perfil do Tutor</h1>
-        <p class="page-subtitle">Visualize suas informações.</p>
+        <button onclick="history.back()" class="btn-back">
+            Voltar
+        </button>
+        <button id="btnEditarPerfil">Editar perfil</button>
 
-        <div id="perfilTutor" class="content-card">
-            <p>Carregando...</p>
+
+        <section class="card">
+
+            <h2 class="mb-10">Perfil do Tutor</h2>
+
+            <div id="perfilTutor">
+                <p>Carregando...</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    
+
+    <!-- Modal -->
+    <div id="modalMessage" class="modal hidden">
+        <div class="modal-content popup-info">
+            <h3 id="modalTitle"></h3>
+            <p id="modalText"></p>
+
+            <button class="btn btn-primary mt-20" onclick="closeModal()">
+                OK
+            </button>
         </div>
     </div>
 
-    <script src="../js/auth.js" defer></script>
-    <script src="../js/petOwnerProfile.js" defer></script>
-    <script>
-        setTimeout(() => { if (typeof setupLogoutButton === 'function') setupLogoutButton(); }, 500);
-    </script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/petOwnerProfile.js"></script>
+    <script src="../js/components.js"></script>
+  <site-footer></site-footer>
 </body>
+
 </html>
