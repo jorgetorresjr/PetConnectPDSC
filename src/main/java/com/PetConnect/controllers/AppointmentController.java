@@ -1,14 +1,20 @@
 package com.PetConnect.controllers;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,7 +24,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import java.time.format.DateTimeFormatter;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.PetConnect.DTOs.CreateAppointmentDTO;
 import com.PetConnect.entities.Appointment;
@@ -56,6 +64,9 @@ public class AppointmentController {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     @PostMapping
     public ResponseEntity<?> createAppointment(@RequestBody CreateAppointmentDTO dto) {
         String email = org.springframework.security.core.context.SecurityContextHolder
@@ -66,7 +77,6 @@ public class AppointmentController {
             return ResponseEntity.status(403).body("Apenas tutor pode solicitar agendamento.");
         }
 
-        // Converte as strings do JSON para os tipos que o Java entende
         LocalDate serviceDate = LocalDate.parse(dto.getServiceDate());
         LocalTime serviceTime = LocalTime.parse(dto.getServiceTime());
 
@@ -103,6 +113,9 @@ public class AppointmentController {
             return ResponseEntity.badRequest().body("A data e hora do agendamento devem ser no futuro.");
         }
 
+        // Resolve o preço praticado pela sitter para esse serviço (fallback: preço base)
+        BigDecimal price = resolveServicePrice(sitter, service);
+
         Appointment appointment = new Appointment();
         appointment.setPetOwner(owner);
         appointment.setPetSitter(sitter);
@@ -111,27 +124,32 @@ public class AppointmentController {
         appointment.setServiceDate(serviceDate);
         appointment.setServiceTime(serviceTime);
         appointment.setStatus(AppointmentStatus.PENDENTE);
+        appointment.setServicePrice(price);
 
         Appointment saved = appointmentRepository.save(appointment);
         return ResponseEntity.ok(toResponse(saved));
     }
 
     @GetMapping("/petsitter")
-    public ResponseEntity<List<Map<String, Object>>> listForPetSitter() {
+    public ResponseEntity<Map<String, Object>> listForPetSitter(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
         String email = org.springframework.security.core.context.SecurityContextHolder
                 .getContext().getAuthentication().getName();
 
-        List<Map<String, Object>> response = appointmentRepository
-                .findByPetSitterEmailOrderByCreatedAtDesc(email)
-                .stream()
-                .map(this::toResponse)
-                .toList();
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
 
-        return ResponseEntity.ok(response);
+        Page<Appointment> result = appointmentRepository.findByPetSitterEmail(email, pageable);
+
+        return ResponseEntity.ok(toPageResponse(result));
     }
 
     @GetMapping("/my")
-    public ResponseEntity<List<Map<String, Object>>> listForPetOwner() {
+    public ResponseEntity<?> listForPetOwner(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
         String email = org.springframework.security.core.context.SecurityContextHolder
                 .getContext().getAuthentication().getName();
 
@@ -140,13 +158,11 @@ public class AppointmentController {
             return ResponseEntity.status(403).build();
         }
 
-        List<Map<String, Object>> response = appointmentRepository
-                .findByPetOwnerIdOrderByCreatedAtDesc(ownerOpt.get().getId())
-                .stream()
-                .map(this::toResponse)
-                .toList();
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
 
-        return ResponseEntity.ok(response);
+        Page<Appointment> result = appointmentRepository.findByPetOwnerId(ownerOpt.get().getId(), pageable);
+
+        return ResponseEntity.ok(toPageResponse(result));
     }
 
     @PutMapping("/{id}/status")
@@ -270,6 +286,40 @@ public class AppointmentController {
         return ResponseEntity.ok(toResponse(saved));
     }
 
+    /**
+     * Resolve o preço que a pet sitter cobra por um serviço específico,
+     * lendo o JSON armazenado em PetSitter.servicePrices (ex: {"1":"20"}).
+     * Se a sitter não tiver precificado esse serviço, cai para o precoBase.
+     */
+    private BigDecimal resolveServicePrice(PetSitter sitter, Service service) {
+        if (sitter != null && sitter.getServicePrices() != null && !sitter.getServicePrices().isBlank()) {
+            try {
+                Map<String, String> prices = objectMapper.readValue(
+                        sitter.getServicePrices(),
+                        new TypeReference<Map<String, String>>() {}
+                );
+                String raw = prices.get(String.valueOf(service.getId()));
+                if (raw != null && !raw.isBlank()) {
+                    return new BigDecimal(raw);
+                }
+            } catch (Exception e) {
+                // JSON inválido/malformado - cai no fallback abaixo
+            }
+        }
+        return service.getPrecoBase();
+    }
+
+    private Map<String, Object> toPageResponse(Page<Appointment> page) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("content", page.getContent().stream().map(this::toResponse).toList());
+        response.put("page", page.getNumber());
+        response.put("size", page.getSize());
+        response.put("totalElements", page.getTotalElements());
+        response.put("totalPages", page.getTotalPages());
+        response.put("last", page.isLast());
+        return response;
+    }
+
     private Map<String, Object> toResponse(Appointment a) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", a.getId());
@@ -278,6 +328,7 @@ public class AppointmentController {
         m.put("serviceTime", a.getServiceTime());
         m.put("serviceId", a.getService() != null ? a.getService().getId() : null);
         m.put("serviceName", a.getService() != null ? a.getService().getNome() : null);
+        m.put("servicePrice", a.getServicePrice());
         m.put("petId", a.getPet() != null ? a.getPet().getId() : null);
         m.put("petName", a.getPet() != null ? a.getPet().getName() : null);
         m.put("petOwnerId", a.getPetOwner() != null ? a.getPetOwner().getId() : null);

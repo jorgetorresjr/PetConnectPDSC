@@ -6,13 +6,19 @@ import com.PetConnect.repositories.UserRepository;
 import com.PetConnect.repositories.ServiceRepository;
 import com.PetConnect.entities.Service;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -63,12 +69,10 @@ public class PetSitterController {
         }
         petSitter.setSpecialty(specialty);
         petSitter.setCertificates(certificates);
-        // Associar serviços selecionados
         if (servicesIds != null && !servicesIds.isEmpty()) {
             List<Service> selectedServices = serviceRepository.findAllById(servicesIds);
             petSitter.setServices(selectedServices);
         }
-        // Só salva disponibilidade se houver dias marcados e horários preenchidos
         if (dias != null && !dias.equals("[]") && horarioInicio != null && !horarioInicio.isBlank() && horarioFim != null && !horarioFim.isBlank()) {
             String disponibilidade = dias + "|" + horarioInicio + "-" + horarioFim;
             petSitter.setAvailability(disponibilidade);
@@ -86,11 +90,18 @@ public class PetSitterController {
     }
 
     @GetMapping
-    public List<PetSitter> listAll(@RequestParam(required = false) String search) {
-        if (search == null || search.trim().isEmpty()) {
-            return petSitterRepository.findAll();
-        }
-        return petSitterRepository.findByServiceNameOrDescription(search);
+    public ResponseEntity<Map<String, Object>> listAll(
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
+
+        Page<PetSitter> result = (search == null || search.trim().isEmpty())
+                ? petSitterRepository.findAll(pageable)
+                : petSitterRepository.findByServiceNameOrDescription(search, pageable);
+
+        return ResponseEntity.ok(toPageResponse(result));
     }
 
     @GetMapping("/me")
@@ -105,8 +116,15 @@ public class PetSitterController {
     }
 
     @GetMapping("/filter")
-    public ResponseEntity<List<PetSitter>> filterByService(@RequestParam Long serviceId) {
-        return ResponseEntity.ok(petSitterRepository.findByServiceId(serviceId));
+    public ResponseEntity<Map<String, Object>> filterByService(
+            @RequestParam Long serviceId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
+        Page<PetSitter> result = petSitterRepository.findByServiceId(serviceId, pageable);
+
+        return ResponseEntity.ok(toPageResponse(result));
     }
 
     @GetMapping("/{id}")
@@ -129,5 +147,16 @@ public class PetSitterController {
         return ResponseEntity.<byte[]>ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(photo);
+    }
+
+    private Map<String, Object> toPageResponse(Page<PetSitter> page) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("content", page.getContent());
+        response.put("page", page.getNumber());
+        response.put("size", page.getSize());
+        response.put("totalElements", page.getTotalElements());
+        response.put("totalPages", page.getTotalPages());
+        response.put("last", page.isLast());
+        return response;
     }
 }

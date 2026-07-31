@@ -1,5 +1,7 @@
 package com.PetConnect.DTOs;
 
+import java.math.BigDecimal;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -11,6 +13,7 @@ public class CreateAppointmentDTO {
     private String serviceDate;
     private String serviceTime;
     private String status;
+    private BigDecimal servicePrice;
 
     // Construtor vazio (obrigatório para o Spring)
     public CreateAppointmentDTO() {}
@@ -22,13 +25,16 @@ public class CreateAppointmentDTO {
             @JsonProperty("serviceId") Long serviceId,
             @JsonProperty("serviceDate") String serviceDate,
             @JsonProperty("serviceTime") String serviceTime,
-            @JsonProperty("status") String status) {
+            @JsonProperty("status") String status,
+            @JsonProperty("servicePrice") BigDecimal servicePrice)  
+    {
         this.petSitterId = petSitterId;
         this.petId = petId;
         this.serviceId = serviceId;
         this.serviceDate = serviceDate;
         this.serviceTime = serviceTime;
         this.status = status;
+        this.servicePrice = servicePrice;
     }
     
     // Getters e Setters (Essenciais para o Spring "encher" a classe com os dados)
@@ -49,4 +55,7 @@ public class CreateAppointmentDTO {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public BigDecimal getServicePrice() { return servicePrice; }
+    public void setServicePrice(BigDecimal servicePrice) { this.servicePrice = servicePrice; }
 }
