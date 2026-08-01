@@ -18,7 +18,7 @@ public class EditPetProfileSteps {
     @And("updates the pet information with valid data")
     public void updatesThePetInformationWithValidData() {
         editPetProfilePage.fillPetName("Rex");
-        editPetProfilePage.fillBreed("Golden Retriever");
+        editPetProfilePage.selectSize("Grande");
         editPetProfilePage.fillAge("5");
     }
 
@@ -29,9 +29,7 @@ public class EditPetProfileSteps {
 
     @Then("the system should display a pet update success message")
     public void theSystemShouldDisplayAPetUpdateSuccessMessage() {
-        String alert = editPetProfilePage.getAlertText();
-        Assertions.assertTrue(alert.contains("Pet atualizado com sucesso"));
-        editPetProfilePage.acceptAlert();
+        editPetProfilePage.validateSuccessMessage();
     }
 
     @And("changes only the pet name")

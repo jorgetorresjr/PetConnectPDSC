@@ -17,7 +17,7 @@ public class PetSteps {
         registerPage.open();
         registerPage.fillValidForm("PO");
         registerPage.clickRegister();
-        registerPage.validateSuccessAlert();
+        registerPage.validateSuccessModal();
         registerPage.validateRedirectToLogin();
     }
 
@@ -35,9 +35,9 @@ public class PetSteps {
     @And("the user has a registered pet")
     public void userHasRegisteredPet() {
         petPage.clickNewPetButton();
-        petPage.fillPetForm("Rex", "Cachorro", "Labrador", "5", "obs");
+        petPage.fillPetForm("Rex", "Cachorro", "Médio", "5", "obs");
         petPage.submitPetRegistration();
-        petPage.validateSuccessAlert();
+        petPage.validateSuccessMessage();
     }
 
     @And("the user is on the pet profile page")
@@ -50,7 +50,7 @@ public class PetSteps {
 
         registerPage.fillValidForm("PO");
         registerPage.clickRegister();
-        registerPage.validateSuccessAlert();
+        registerPage.validateSuccessModal();
         registerPage.validateRedirectToLogin();
     }
 
@@ -80,7 +80,7 @@ public class PetSteps {
         petPage.fillPetForm(
                 "Rex",
                 "Cachorro",
-                "Labrador",
+                "Médio",
                 "5",
                 "Nenhuma observação"
         );
@@ -95,16 +95,16 @@ public class PetSteps {
     @Then("the system should display a pet registration success message")
     public void validateSuccessMessage() {
 
-        petPage.validateSuccessAlert();
+        petPage.validateSuccessMessage();
     }
 
-    @When("the user enters a pet name longer than 100 characters")
+    @When("the user enters a pet name longer than 90 characters")
     public void fillFormWithLongName() {
         petPage.fillPetFormWithLongName();
 
     }
 
-    @Then("the name field should contain only 100 characters")
+    @Then("the name field should contain only 90 characters")
     public void validateFillFormWithLongName() {
 
         petPage.verifyNameLength();

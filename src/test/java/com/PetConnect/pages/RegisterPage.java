@@ -2,7 +2,6 @@ package com.PetConnect.pages;
 
 import com.PetConnect.utils.DriverFactory;
 import org.junit.jupiter.api.Assertions;
-import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -41,6 +40,11 @@ public class RegisterPage {
     private final By state = By.id("addressState");
     private final By cep = By.id("addressCep");
 
+    private final By modal = By.id("modalMessage");
+    private final By modalTitle = By.id("modalTitle");
+    private final By modalText = By.id("modalText");
+    private final By closeModalButton = By.id("btnCloseModal");
+
     private final By roleSelect = By.id("roleRegister");
     private final By registerButton = By.id("btnRegister");
 
@@ -72,18 +76,21 @@ public class RegisterPage {
                 .click();
     }
 
-    public void validateSuccessAlert() {
+    public void validateSuccessModal() {
 
-        Alert alert = wait.until(
-                ExpectedConditions.alertIsPresent()
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(modal)
         );
 
         Assertions.assertEquals(
-                "Cadastro realizado com sucesso! Faça login.",
-                alert.getText()
+                "Cadastro realizado!",
+                driver.findElement(modalTitle).getText()
         );
 
-        alert.accept();
+        Assertions.assertEquals(
+                "Sua conta foi criada com sucesso.",
+                driver.findElement(modalText).getText()
+        );
     }
 
     public void validateRedirectToLogin() {
@@ -134,7 +141,7 @@ public class RegisterPage {
         select.selectByValue("PO");
 
         clickRegister();
-        validateSuccessAlert();
+        validateSuccessModal();
     }
 
     public void fillFormWithExistingEmail() {

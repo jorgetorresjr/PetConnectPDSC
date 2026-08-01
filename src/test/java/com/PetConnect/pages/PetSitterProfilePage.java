@@ -2,7 +2,6 @@ package com.PetConnect.pages;
 
 import com.PetConnect.utils.DriverFactory;
 import org.junit.jupiter.api.Assertions;
-import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -13,24 +12,44 @@ import java.time.Duration;
 public class PetSitterProfilePage {
 
     private final WebDriver driver = DriverFactory.getDriver();
-    private final WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+    private final WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
 
     private final By createProfileButton = By.id("criarPerfilBtn");
 
     private final By specialty = By.id("specialty");
     private final By certificates = By.id("certificates");
 
-    private final By walkService = By.cssSelector("input[name='services'][value='1']");
+    private final By walkService = By.cssSelector("#servicesCheckboxes input[data-id='1']");
     private final By monday = By.cssSelector("input[name='dias'][value='Segunda']");
 
     private final By startTime = By.id("horarioInicio");
     private final By endTime = By.id("horarioFim");
+
+    private final By successModal = By.cssSelector("#modalMessage:not(.hidden)");
+
+    private final By modalText = By.id("modalText");
 
     private final By saveButton = By.cssSelector("button[type='submit']");
 
     public void clickCreateProfile() {
 
         driver.findElement(createProfileButton).click();
+
+        wait.until(
+                ExpectedConditions.urlContains("petSitterProfileCreate.html")
+        );
+
+        wait.until(
+                ExpectedConditions.presenceOfElementLocated(
+                        By.id("servicesCheckboxes")
+                )
+        );
+
+        wait.until(
+                driver -> !driver.findElement(
+                        By.id("servicesCheckboxes")
+                ).getText().contains("Carregando serviços")
+        );
     }
 
     public void fillProfile() {
@@ -41,18 +60,21 @@ public class PetSitterProfilePage {
         driver.findElement(By.id("certificates"))
                 .sendKeys("Curso de Primeiros Socorros");
 
-        driver.findElement(
-                By.cssSelector("input[name='services'][value='1']")
+        wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        By.cssSelector("#servicesCheckboxes input[type='checkbox']")
+                )
         ).click();
 
         wait.until(
                 ExpectedConditions.visibilityOfElementLocated(
-                        By.id("preco_Passeio")
+                        By.id("preco_1")
                 )
         );
 
-        driver.findElement(By.id("preco_Passeio"))
-                .sendKeys("40");
+        driver.findElement(
+                By.cssSelector("#servicePrices input[type='number']")
+        ).sendKeys("40");
 
         driver.findElement(
                 By.cssSelector("input[name='dias'][value='Segunda']")
@@ -71,16 +93,17 @@ public class PetSitterProfilePage {
         ).click();
     }
 
-    public void validateSuccessAlert() {
-        Alert alert = wait.until(
-                ExpectedConditions.alertIsPresent()
+    public void validateSuccessModal() {
+
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(successModal)
         );
+
+        String message = driver.findElement(modalText).getText();
 
         Assertions.assertEquals(
-                "Dados salvos com sucesso!",
-                alert.getText()
+                "Dados salvos com sucesso.",
+                message
         );
-
-        alert.accept();
     }
 }

@@ -29,7 +29,7 @@ public class RegisterSteps {
     @Then("the account should be created successfully")
     public void validateRegisterSuccess() {
 
-        registerPage.validateSuccessAlert();
+        registerPage.validateSuccessModal();
     }
 
     @Then("the user should be redirected to the login page")
@@ -52,7 +52,7 @@ public class RegisterSteps {
     @Then("the system should display an email already registered error")
     public void validateDuplicateEmailError() {
         Assertions.assertEquals(
-                "Email already registered",
+                "Email já registrado",
                 registerPage.getRegisterErrorMessage()
         );
     }
@@ -65,7 +65,7 @@ public class RegisterSteps {
     @Then("the system should display a date of birth validation error")
     public void theSystemShouldDisplayADateOfBirthValidationError() {
         Assertions.assertEquals(
-                "• Data de Nascimento: O usuário deve ter entre 18 e 110 anos.",
+                "• Data de nascimento: O usuário deve ter entre 18 e 110 anos.",
                 registerPage.getRegisterErrorMessage()
         );
 

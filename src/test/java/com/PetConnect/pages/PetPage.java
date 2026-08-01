@@ -1,11 +1,11 @@
 package com.PetConnect.pages;
 
 import com.PetConnect.utils.DriverFactory;
-import org.junit.jupiter.api.Assertions;
 import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
@@ -27,6 +27,7 @@ public class PetPage {
     private final By ageField = By.id("idade");
     private final By observationsField = By.id("observacoes");
 
+    private final By successMessage = By.id("pet-create-errors");
     private final By saveButton = By.cssSelector("button[type='submit']");
     private final By viewProfileButton = By.xpath("//button[contains(text(),'Ver Perfil')]");
 
@@ -47,7 +48,8 @@ public class PetPage {
 
         driver.findElement(nameField).sendKeys(name);
         driver.findElement(specieField).sendKeys(specie);
-        driver.findElement(breedField).sendKeys(breed);
+        Select sizeField = new Select(driver.findElement(breedField));
+        sizeField.selectByVisibleText(breed);
         driver.findElement(ageField).sendKeys(age);
         driver.findElement(observationsField).sendKeys(observations);
     }
@@ -81,16 +83,14 @@ public class PetPage {
         return driver.getCurrentUrl().contains("petOwnerHome.html");
     }
 
-    public void validateSuccessAlert() {
-        Alert alert = wait.until(
-                ExpectedConditions.alertIsPresent()
-        );
+    public void validateSuccessMessage() {
+
+        String message = getRegisterSuccessMessage();
 
         assertEquals(
                 "Pet cadastrado com sucesso!",
-                alert.getText()
+                message
         );
-        alert.accept();
     }
 
     public void fillPetFormWithLongName() {
@@ -98,7 +98,7 @@ public class PetPage {
         fillPetForm(
                 longName,
                 "Gato",
-                "Siamês",
+                "Pequeno",
                 "2",
                 "Teste"
         );
@@ -107,6 +107,16 @@ public class PetPage {
     public void verifyNameLength() {
         String value = driver.findElement(nameField).getAttribute("value");
 
-        assertEquals(100, value.length());
+        assertEquals(90, value.length());
+    }
+
+    public String getRegisterSuccessMessage() {
+
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(successMessage)
+        );
+
+        return driver.findElement(successMessage)
+                .getText();
     }
 }

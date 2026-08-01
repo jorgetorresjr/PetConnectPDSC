@@ -20,5 +20,5 @@ Feature: Edit pet profile
 
   Scenario: Edit a pet with a name that exceeds the maximum length
     When the user opens the pet edit page
-    And the user enters a pet name longer than 100 characters
-    Then the name field should contain only 100 characters
+    And the user enters a pet name longer than 90 characters
+    Then the name field should contain only 90 characters

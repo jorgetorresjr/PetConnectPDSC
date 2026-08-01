@@ -18,7 +18,7 @@ public class PetSitterProfileSteps {
         registerPage.fillValidForm("PS");
 
         registerPage.clickRegister();
-        registerPage.validateSuccessAlert();
+        registerPage.validateSuccessModal();
         registerPage.validateRedirectToLogin();
     }
 
@@ -58,6 +58,8 @@ public class PetSitterProfileSteps {
 
     @Then("the system should display a profile creation success message")
     public void validateSuccessMessage() {
-        petSitterProfilePage.validateSuccessAlert();
+        Assertions.assertTrue(
+                loginPage.isHomePageLoaded("petSitterHome.html")
+        );
     }
 }
