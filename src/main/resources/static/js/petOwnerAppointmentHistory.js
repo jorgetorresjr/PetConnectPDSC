@@ -95,10 +95,10 @@ async function carregarHistorico() {
         }
 
 
-        const agendamentos = await res.json();
+        const data = await res.json();
 
 
-        historicoCompleto = agendamentos;
+        historicoCompleto = data.content || []; // <-- pega o array de dentro do objeto paginado
 
         paginaAtualHistorico = 1;
 
@@ -106,7 +106,7 @@ async function carregarHistorico() {
         historicoMsg.textContent = "";
 
 
-        if (agendamentos.length === 0) {
+        if (historicoCompleto.length === 0) {
 
             historicoLista.innerHTML =
                 "<p class='page-subtitle'>Sem histórico de serviços.</p>";
@@ -135,7 +135,6 @@ async function carregarHistorico() {
     }
 
 }
-
 
 
 /* ===========================

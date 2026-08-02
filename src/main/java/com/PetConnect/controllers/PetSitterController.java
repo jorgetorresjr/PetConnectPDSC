@@ -3,16 +3,23 @@ package com.PetConnect.controllers;
 import com.PetConnect.entities.PetSitter;
 import com.PetConnect.repositories.PetSitterRepository;
 import com.PetConnect.repositories.UserRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.PetConnect.repositories.ServiceRepository;
 import com.PetConnect.entities.Service;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -20,6 +27,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 @RestController
 @RequestMapping("/petsitters")
 public class PetSitterController {
+    @Autowired private ObjectMapper objectMapper;
     @Autowired
     private PetSitterRepository petSitterRepository;
     @Autowired
@@ -63,12 +71,10 @@ public class PetSitterController {
         }
         petSitter.setSpecialty(specialty);
         petSitter.setCertificates(certificates);
-        // Associar serviços selecionados
         if (servicesIds != null && !servicesIds.isEmpty()) {
             List<Service> selectedServices = serviceRepository.findAllById(servicesIds);
             petSitter.setServices(selectedServices);
         }
-        // Só salva disponibilidade se houver dias marcados e horários preenchidos
         if (dias != null && !dias.equals("[]") && horarioInicio != null && !horarioInicio.isBlank() && horarioFim != null && !horarioFim.isBlank()) {
             String disponibilidade = dias + "|" + horarioInicio + "-" + horarioFim;
             petSitter.setAvailability(disponibilidade);
@@ -85,13 +91,74 @@ public class PetSitterController {
         return ResponseEntity.ok(saved);
     }
 
-    @GetMapping
-    public List<PetSitter> listAll(@RequestParam(required = false) String search) {
-        if (search == null || search.trim().isEmpty()) {
-            return petSitterRepository.findAll();
-        }
-        return petSitterRepository.findByServiceNameOrDescription(search);
+@GetMapping
+public ResponseEntity<Map<String, Object>> listAll(
+        @RequestParam(required = false) String search,
+        @RequestParam(required = false) String city,
+        @RequestParam(required = false) java.math.BigDecimal minPrice,
+        @RequestParam(required = false) java.math.BigDecimal maxPrice,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size) {
+
+    String searchTerm = (search != null && !search.trim().isEmpty()) ? search.trim() : null;
+    String cityTerm = (city != null && !city.trim().isEmpty()) ? city.trim() : null;
+
+    List<PetSitter> candidatos = petSitterRepository.search(searchTerm, cityTerm);
+
+    if (minPrice != null || maxPrice != null) {
+        candidatos = candidatos.stream()
+                .filter(ps -> hasPriceInRange(ps, minPrice, maxPrice))
+                .toList();
     }
+
+    // Paginação manual sobre a lista já filtrada
+    int total = candidatos.size();
+    int from = Math.min(page * size, total);
+    int to = Math.min(from + size, total);
+    List<PetSitter> pageContent = candidatos.subList(from, to);
+
+    int totalPages = (int) Math.ceil((double) total / size);
+    if (totalPages == 0) totalPages = 1;
+
+    Map<String, Object> response = new LinkedHashMap<>();
+    response.put("content", pageContent);
+    response.put("page", page);
+    response.put("size", size);
+    response.put("totalElements", total);
+    response.put("totalPages", totalPages);
+    response.put("numberOfElements", pageContent.size());
+    response.put("first", page == 0);
+    response.put("last", page >= totalPages - 1);
+    response.put("empty", pageContent.isEmpty());
+    return ResponseEntity.ok(response);
+}
+
+/**
+ * Verifica se algum dos preços praticados pela sitter (servicePrices JSON)
+ * cai dentro da faixa [minPrice, maxPrice]. Limites nulos são ignorados.
+ */
+private boolean hasPriceInRange(PetSitter ps, java.math.BigDecimal minPrice, java.math.BigDecimal maxPrice) {
+    if (ps.getServicePrices() == null || ps.getServicePrices().isBlank()) {
+        return false;
+    }
+    try {
+        Map<String, String> precos = objectMapper.readValue(
+                ps.getServicePrices(),
+                new com.fasterxml.jackson.core.type.TypeReference<Map<String, String>>() {}
+        );
+        for (String raw : precos.values()) {
+            java.math.BigDecimal valor = new java.math.BigDecimal(raw);
+            boolean acimaDoMin = minPrice == null || valor.compareTo(minPrice) >= 0;
+            boolean abaixoDoMax = maxPrice == null || valor.compareTo(maxPrice) <= 0;
+            if (acimaDoMin && abaixoDoMax) {
+                return true;
+            }
+        }
+    } catch (Exception e) {
+        return false;
+    }
+    return false;
+}
 
     @GetMapping("/me")
     public ResponseEntity<PetSitter> getMyProfile() {
@@ -105,8 +172,15 @@ public class PetSitterController {
     }
 
     @GetMapping("/filter")
-    public ResponseEntity<List<PetSitter>> filterByService(@RequestParam Long serviceId) {
-        return ResponseEntity.ok(petSitterRepository.findByServiceId(serviceId));
+    public ResponseEntity<Map<String, Object>> filterByService(
+            @RequestParam Long serviceId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
+        Page<PetSitter> result = petSitterRepository.findByServiceId(serviceId, pageable);
+
+        return ResponseEntity.ok(toPageResponse(result));
     }
 
     @GetMapping("/{id}")
@@ -129,5 +203,16 @@ public class PetSitterController {
         return ResponseEntity.<byte[]>ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(photo);
+    }
+
+    private Map<String, Object> toPageResponse(Page<PetSitter> page) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("content", page.getContent());
+        response.put("page", page.getNumber());
+        response.put("size", page.getSize());
+        response.put("totalElements", page.getTotalElements());
+        response.put("totalPages", page.getTotalPages());
+        response.put("last", page.isLast());
+        return response;
     }
 }

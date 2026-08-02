@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -52,6 +53,9 @@ public class Appointment {
 
     @Column(name = "STATUS_HISTORY", columnDefinition = "TEXT")
     private String statusHistory;
+
+    @Column(name = "SERVICE_PRICE", columnDefinition = "TEXT")
+    private BigDecimal servicePrice; //VALOR COBRADO PELO SERVICO
 
     @PrePersist
     public void prePersist() {
