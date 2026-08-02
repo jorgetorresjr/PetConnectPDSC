@@ -109,4 +109,81 @@ public class PetSteps {
 
         petPage.verifyNameLength();
     }
+
+    @When("the user leaves the pet name empty")
+    public void theUserLeavesThePetNameEmpty() {
+        petPage.fillPetFormWithoutName();
+    }
+
+    @When("the user fills the form without selecting a species")
+    public void theUserFillsTheFormWithoutSelectingASpecies() {
+        petPage.fillPetFormWithoutSpecies();
+    }
+
+    @When("the user fills the form without selecting a size")
+    public void theUserFillsTheFormWithoutSelectingASize() {
+        petPage.fillPetFormWithoutSize();
+    }
+
+    @When("the user fills the form without informing the age")
+    public void theUserFillsTheFormWithoutInformingTheAge() {
+        petPage.fillPetFormWithoutAge();
+    }
+
+    @When("the user enters an age greater than the allowed limit")
+    public void theUserEntersAnAgeGreaterThanTheAllowedLimit() {
+        petPage.fillPetFormWithInvalidAge();
+    }
+
+    @Then("the system should remain on the pet registration page")
+    public void theSystemShouldRemainOnThePetRegistrationPage() {
+        Assertions.assertTrue(petPage.isOnPetRegistrationPage());
+    }
+
+    @When("the user enters observations longer than {int} characters")
+    public void theUserEntersObservationsLongerThanCharacters(int max) {
+        petPage.fillObservationsLongerThan(max);
+    }
+
+    @Then("the system should display an observations length error message")
+    public void theSystemShouldDisplayAnObservationsLengthErrorMessage() {
+        petPage.validateObservationsLength();
+    }
+
+    @When("the user registers a pet with valid data")
+    public void theUserRegistersAPetWithValidData() {
+        petPage.fillPetForm(
+                "Rex",
+                "Cachorro",
+                "Médio",
+                "5",
+                "Primeiro pet"
+        );
+        petPage.submitPetRegistration();
+        petPage.validateSuccessMessage();
+    }
+
+    @And("the user registers another pet with valid data")
+    public void theUserRegistersAnotherPetWithValidData() {
+
+        Assertions.assertTrue(petPage.isHomePageLoaded());
+
+        petPage.clickNewPetButton();
+
+        petPage.fillPetForm(
+                "Mel",
+                "Gato",
+                "Pequeno",
+                "2",
+                "Segundo pet"
+        );
+
+        petPage.submitPetRegistration();
+        petPage.validateSuccessMessage();
+    }
+
+    @Then("both pets should be successfully registered")
+    public void bothPetsShouldBeSuccessfullyRegistered() {
+        Assertions.assertTrue(petPage.isHomePageLoaded());
+    }
 }

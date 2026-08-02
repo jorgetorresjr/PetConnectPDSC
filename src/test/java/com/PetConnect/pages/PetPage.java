@@ -4,6 +4,7 @@ import com.PetConnect.utils.DriverFactory;
 import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -118,5 +119,106 @@ public class PetPage {
 
         return driver.findElement(successMessage)
                 .getText();
+    }
+
+    public void fillPetFormWithoutName() {
+        fillPetForm("", "Cachorro", "Médio", "5", "Teste");
+    }
+
+    public void fillPetFormWithoutSpecies() {
+        driver.findElement(nameField).sendKeys("Rex");
+
+        Select size = new Select(driver.findElement(breedField));
+        size.selectByVisibleText("Médio");
+
+        driver.findElement(ageField).sendKeys("5");
+        driver.findElement(observationsField).sendKeys("Teste");
+    }
+
+    public void fillPetFormWithoutSize() {
+        driver.findElement(nameField).sendKeys("Rex");
+
+        Select species = new Select(driver.findElement(specieField));
+        species.selectByVisibleText("Cachorro");
+
+        driver.findElement(ageField).sendKeys("5");
+        driver.findElement(observationsField).sendKeys("Teste");
+    }
+
+    public void fillPetFormWithoutAge() {
+        driver.findElement(nameField).sendKeys("Rex");
+
+        Select species = new Select(driver.findElement(specieField));
+        species.selectByVisibleText("Cachorro");
+
+        Select size = new Select(driver.findElement(breedField));
+        size.selectByVisibleText("Médio");
+
+        driver.findElement(observationsField).sendKeys("Teste");
+    }
+
+    public void fillPetFormWithInvalidAge() {
+
+        fillPetForm(
+                "Rex",
+                "Cachorro",
+                "Médio",
+                "999",
+                "Teste"
+        );
+    }
+
+    public void fillObservationsLongerThan(int max) {
+
+        fillPetForm(
+                "Rex",
+                "Cachorro",
+                "Médio",
+                "5",
+                "A".repeat(max + 1)
+        );
+    }
+
+    public void validateObservationsLength() {
+
+        String value =
+                driver.findElement(observationsField)
+                        .getAttribute("value");
+
+        assertEquals(500, value.length());
+    }
+
+    public void validateBrowserValidationMessage(String id, String expected) {
+
+        String message = driver.findElement(By.id(id))
+                .getAttribute("validationMessage");
+
+        assertEquals(expected, message);
+    }
+
+    public void validateInvalidAge() {
+        String message = driver.findElement(ageField)
+                .getAttribute("validationMessage");
+
+        assertEquals(
+                "O valor deve ser menor ou igual a 50.",
+                message
+        );
+    }
+
+    public boolean isAgeErrorDisplayed() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+
+        WebElement errorMessage = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.id("pet-create-errors")
+                )
+        );
+
+        return errorMessage.getText().contains("Idade");
+    }
+
+    public boolean isOnPetRegistrationPage() {
+        return driver.getCurrentUrl().contains("petCreate");
     }
 }
