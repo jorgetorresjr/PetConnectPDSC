@@ -26,10 +26,31 @@ public class LoginPage {
         driver.get(BASE_URL + "login.html");
     }
 
+    public void loginExistingPetSitter(String email, String senha) {
+
+        open();
+
+        fillCredentials(email, senha);
+
+        clickLoginButton();
+
+        wait.until(
+                ExpectedConditions.urlContains(
+                        "petSitterHome.html"
+                )
+        );
+    }
+
     public void fillCredentials(String email, String senha) {
 
         driver.findElement(emailField)
+                .clear();
+
+        driver.findElement(emailField)
                 .sendKeys(email);
+
+        driver.findElement(senhaField)
+                .clear();
 
         driver.findElement(senhaField)
                 .sendKeys(senha);
@@ -54,5 +75,54 @@ public class LoginPage {
 
         return driver.findElement(errorMessage)
                 .getText();
+    }
+
+    public void fillEmail(String email) {
+
+        driver.findElement(emailField)
+                .clear();
+
+        driver.findElement(emailField)
+                .sendKeys(email);
+    }
+
+
+    public void fillPassword(String password) {
+
+        driver.findElement(senhaField)
+                .clear();
+
+        driver.findElement(senhaField)
+                .sendKeys(password);
+    }
+
+
+    public void clearCredentials() {
+
+        driver.findElement(emailField)
+                .clear();
+
+        driver.findElement(senhaField)
+                .clear();
+    }
+
+
+    public boolean isEmailFieldDisplayed() {
+
+        return driver.findElement(emailField)
+                .isDisplayed();
+    }
+
+
+    public boolean isPasswordFieldDisplayed() {
+
+        return driver.findElement(senhaField)
+                .isDisplayed();
+    }
+
+
+    public void refreshPage() {
+
+        driver.navigate().refresh();
     }
 }
