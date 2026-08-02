@@ -4,11 +4,11 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 public record LoginDTO(
-        @Email
-        @NotBlank
+        @Email (message = "Informe um email válido")
+        @NotBlank (message = "Preencha o campo email")
         String email,
 
-        @NotBlank
+        @NotBlank (message = "Preencha o campo senha")
         String senha
 ) {
 }

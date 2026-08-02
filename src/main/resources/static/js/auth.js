@@ -146,25 +146,29 @@ async function realizarLogin(email, senha, erroEl) {
 
         });
 
-        if (response.ok) {
+       if (response.ok) {
+    const data = await response.json();
+    localStorage.setItem("token", data.token);
+    await redirecionarPorPerfil(data.token);
+    return;
+}
 
-            const data = await response.json();
+let mensagem = "Erro ao realizar login.";
 
-            localStorage.setItem("token", data.token);
+const raw = await response.text();
 
-            await redirecionarPorPerfil(data.token);
+try {
+    const data = JSON.parse(raw);
+    mensagem = data.message || data.errors?.[0]?.defaultMessage || mensagem;
+} catch {
+    // não é JSON, então é texto puro mesmo (como retorna seu backend hoje)
+    mensagem = raw || mensagem;
+}
 
-            return;
-        }
-
-        const mensagem = await response.text();
-
-        if (erroEl) {
-
-            erroEl.textContent = mensagem;
-            erroEl.classList.remove("hidden");
-
-        }
+if (erroEl) {
+    erroEl.textContent = mensagem;
+    erroEl.classList.remove("hidden");
+}
 
     } catch (err) {
 
