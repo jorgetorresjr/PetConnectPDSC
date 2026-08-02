@@ -161,7 +161,7 @@ try {
     const data = JSON.parse(raw);
     mensagem = data.message || data.errors?.[0]?.defaultMessage || mensagem;
 } catch {
-    // não é JSON, então é texto puro mesmo (como retorna seu backend hoje)
+   
     mensagem = raw || mensagem;
 }
 
