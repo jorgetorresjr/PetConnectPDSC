@@ -6,15 +6,13 @@ import io.cucumber.java.Before;
 
 public class Hooks {
 
-    @Before
+    @Before("@selenium")
     public void setup() {
-
         DriverFactory.createDriver();
     }
 
-    @After
+    @After("@selenium")
     public void teardown() {
-
         DriverFactory.quitDriver();
     }
 }

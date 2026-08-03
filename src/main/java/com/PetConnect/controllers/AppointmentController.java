@@ -32,6 +32,7 @@ import com.PetConnect.repositories.PetRepository;
 import com.PetConnect.repositories.PetSitterRepository;
 import com.PetConnect.repositories.ServiceRepository;
 import com.PetConnect.repositories.UserRepository;
+import com.PetConnect.services.NotificationService;
 
 @RestController
 @RequestMapping("/appointments")
@@ -54,6 +55,9 @@ public class AppointmentController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private NotificationService notificationService;
 
     @PostMapping
     public ResponseEntity<?> createAppointment(@RequestBody CreateAppointmentDTO dto) {
@@ -109,6 +113,13 @@ public class AppointmentController {
         appointment.setStatus(AppointmentStatus.PENDENTE);
 
         Appointment saved = appointmentRepository.save(appointment);
+
+        notificationService.createNotification(
+                sitter,
+                "NOVA_SOLICITACAO",
+                "Nova solicitação de serviço de " + owner.getName() + " para " + service.getNome()
+        );
+
         return ResponseEntity.ok(toResponse(saved));
     }
     @GetMapping("/petsitter")
@@ -150,23 +161,36 @@ public ResponseEntity<?> updateAppointmentStatus(
         @RequestParam AppointmentStatus status
 ) {
     System.out.println("[DEBUG] updateAppointmentStatus chamado - id=" + id + " status=" + status);
-    if (status != AppointmentStatus.ACEITO && status != AppointmentStatus.RECUSADO) {
-        return ResponseEntity.badRequest().body("Status inválido. Use ACEITO ou RECUSADO.");
-    }
 
     Optional<Appointment> appointmentOpt = appointmentRepository.findById(id);
     if (appointmentOpt.isEmpty()) {
         return ResponseEntity.badRequest().body("Agendamento não encontrado.");
-    } 
+    }
 
     Appointment appointment = appointmentOpt.get();
+    AppointmentStatus current = appointment.getStatus();
 
-    if (appointment.getStatus() != AppointmentStatus.PENDENTE) {
+    if (current == AppointmentStatus.PENDENTE) {
+        if (status != AppointmentStatus.ACEITO && status != AppointmentStatus.RECUSADO) {
+            return ResponseEntity.badRequest().body("Status inválido. Use ACEITO ou RECUSADO.");
+        }
+    } else if (current == AppointmentStatus.ACEITO && status == AppointmentStatus.EM_ANDAMENTO) {
+        // transição válida: ACEITO → EM_ANDAMENTO
+    } else if (current == AppointmentStatus.EM_ANDAMENTO && status == AppointmentStatus.CONCLUIDO) {
+        // transição válida: EM_ANDAMENTO → CONCLUIDO
+    } else {
         return ResponseEntity.badRequest().body("Somente solicitações PENDENTE podem ser alteradas.");
     }
 
     appointment.setStatus(status);
     Appointment saved = appointmentRepository.save(appointment);
+
+    notificationService.createNotification(
+            saved.getPetOwner(),
+            "STATUS_ALTERADO",
+            "O status do seu agendamento #" + saved.getId() + " foi atualizado para: " + status.name()
+    );
+
     return ResponseEntity.ok(toResponse(saved));
 }
 

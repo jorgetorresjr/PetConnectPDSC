@@ -122,6 +122,51 @@ if (sitter.availability) {
     }
 
     // ==========================================
+    // 4. AVALIAÇÕES DO PET SITTER
+    // ==========================================
+    const secaoAvaliacoes = document.getElementById("avaliacoesSection");
+    try {
+        const resRat = await fetch(`${BASE_URL}/ratings/petsitter/${sitterId}`, {
+            headers: { "Authorization": "Bearer " + token }
+        });
+        if (resRat.ok) {
+            const data = await resRat.json();
+            const media = data.mediaAvaliacoes;
+            const total = data.totalAvaliacoes;
+            const lista = data.avaliacoes || [];
+
+            const estrelaMedia = media ? "★".repeat(Math.round(media)) + "☆".repeat(5 - Math.round(media)) : "☆☆☆☆☆";
+
+            let html = `<h3 style="margin-bottom:15px">⭐ Avaliações</h3>
+                <div style="display:flex;align-items:center;gap:15px;margin-bottom:15px">
+                    <span class="media-avaliacao">${media ? media.toFixed(1) : "-"}</span>
+                    <div>
+                        <div class="avaliacao-estrelas" style="font-size:1.4rem">${estrelaMedia}</div>
+                        <p style="margin:4px 0 0;font-size:0.9rem;color:var(--subtitle)">${total} avaliação(ões)</p>
+                    </div>
+                </div>`;
+
+            if (lista.length > 0) {
+                lista.forEach(av => {
+                    const stars = "★".repeat(av.grade) + "☆".repeat(5 - av.grade);
+                    html += `<div class="avaliacao-card">
+                        <span class="avaliacao-estrelas">${stars}</span>
+                        ${av.comment ? `<p style="margin-top:6px">${av.comment}</p>` : ""}
+                        <small style="margin-top:4px;display:block">Por: ${av.petOwnerName || "Tutor"}</small>
+                    </div>`;
+                });
+            } else {
+                html += '<p style="color:var(--subtitle);font-size:0.9rem">Nenhuma avaliação ainda.</p>';
+            }
+            secaoAvaliacoes.innerHTML = html;
+        } else {
+            secaoAvaliacoes.innerHTML = '<h3>⭐ Avaliações</h3><p style="color:var(--subtitle);margin-top:10px">Nenhuma avaliação ainda.</p>';
+        }
+    } catch (e) {
+        secaoAvaliacoes.innerHTML = '<h3>⭐ Avaliações</h3><p style="color:var(--subtitle);margin-top:10px">Erro ao carregar avaliações.</p>';
+    }
+
+    // ==========================================
     // 2. BUSCAR OS SEUS PETS (PARA O MODAL)
     // ==========================================
     try {

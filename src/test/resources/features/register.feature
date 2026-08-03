@@ -1,3 +1,4 @@
+@selenium
 Feature: User registration
   Scenario: Successful registration
     Given the user is on the registration page

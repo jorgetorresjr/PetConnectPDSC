@@ -50,12 +50,142 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     });
 
-    // Agora o await funciona corretamente porque a função é async
+    // Notificações
+    document.getElementById('btnNotificacoes')?.addEventListener('click', () => {
+        document.getElementById('modalNotificacoes').classList.remove('hidden');
+        carregarNotificacoes();
+    });
+    document.getElementById('fecharModalNotif')?.addEventListener('click', () => {
+        document.getElementById('modalNotificacoes').classList.add('hidden');
+    });
+    document.getElementById('modalNotificacoes')?.addEventListener('click', (e) => {
+        if (e.target.id === 'modalNotificacoes') document.getElementById('modalNotificacoes').classList.add('hidden');
+    });
+
+    // Modal de Avaliação — estrelas
+    const starBtns = document.querySelectorAll('#starRating button');
+    starBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const val = parseInt(btn.dataset.val);
+            document.getElementById('avaliacaoNota').value = val;
+            starBtns.forEach(b => b.classList.toggle('ativo', parseInt(b.dataset.val) <= val));
+        });
+    });
+
+    document.getElementById('fecharModalAvaliacao')?.addEventListener('click', fecharModalAvaliacao);
+    document.getElementById('btnCancelarAvaliacao')?.addEventListener('click', fecharModalAvaliacao);
+    document.getElementById('modalAvaliacao')?.addEventListener('click', (e) => {
+        if (e.target.id === 'modalAvaliacao') fecharModalAvaliacao();
+    });
+    document.getElementById('btnSubmitAvaliacao')?.addEventListener('click', submitAvaliacao);
+
     await verificarPerfil();
     carregarPets();
     carregarSitters();
     carregarHistorico();
+    atualizarContadorNotificacoes();
 });
+
+function fecharModalAvaliacao() {
+    document.getElementById('modalAvaliacao').classList.add('hidden');
+    document.getElementById('avaliacaoNota').value = 0;
+    document.getElementById('avaliacaoComentario').value = '';
+    document.getElementById('avaliacaoMsg').textContent = '';
+    document.querySelectorAll('#starRating button').forEach(b => b.classList.remove('ativo'));
+}
+
+function abrirModalAvaliacao(appointmentId) {
+    document.getElementById('avaliacaoAgendamentoId').value = appointmentId;
+    document.getElementById('modalAvaliacao').classList.remove('hidden');
+}
+
+async function submitAvaliacao() {
+    const msg = document.getElementById('avaliacaoMsg');
+    const nota = parseInt(document.getElementById('avaliacaoNota').value);
+    const appointmentId = parseInt(document.getElementById('avaliacaoAgendamentoId').value);
+    const comentario = document.getElementById('avaliacaoComentario').value.trim();
+
+    if (!nota || nota < 1 || nota > 5) {
+        msg.textContent = 'Selecione uma nota de 1 a 5 estrelas.';
+        return;
+    }
+
+    try {
+        const res = await fetch(`${BASE_URL}/ratings`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ appointmentId, grade: nota, comment: comentario || null })
+        });
+
+        if (res.ok) {
+            alert('Avaliação enviada com sucesso!');
+            fecharModalAvaliacao();
+            carregarHistorico();
+        } else {
+            const err = await res.text();
+            msg.textContent = err || 'Erro ao enviar avaliação.';
+        }
+    } catch (e) {
+        msg.textContent = 'Falha de conexão.';
+    }
+}
+
+async function atualizarContadorNotificacoes() {
+    try {
+        const res = await fetch(`${BASE_URL}/notifications/count`, {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (res.ok) {
+            const data = await res.json();
+            const badge = document.getElementById('notifBadge');
+            if (badge) {
+                badge.textContent = data.naoLidas;
+                badge.classList.toggle('hidden', !data.possuiPendentes);
+            }
+        }
+    } catch (e) {}
+}
+
+async function carregarNotificacoes() {
+    const lista = document.getElementById('notifLista');
+    try {
+        const res = await fetch(`${BASE_URL}/notifications`, {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (!res.ok) { lista.innerHTML = '<p class="page-subtitle">Erro ao carregar notificações.</p>'; return; }
+
+        const notifs = await res.json();
+        if (notifs.length === 0) {
+            lista.innerHTML = '<p class="page-subtitle">Nenhuma notificação.</p>';
+            return;
+        }
+
+        lista.innerHTML = '';
+        notifs.forEach(n => {
+            const item = document.createElement('div');
+            item.className = 'notif-item' + (n.lida ? ' lida' : '');
+            item.innerHTML = `
+                <p>${n.mensagem}</p>
+                <small>${n.lida ? 'Lida' : '<strong>Não lida</strong>'}</small>
+            `;
+            if (!n.lida) {
+                item.title = 'Clique para marcar como lida';
+                item.addEventListener('click', async () => {
+                    await fetch(`${BASE_URL}/notifications/${n.id}/read`, {
+                        method: 'PATCH',
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    });
+                    item.className = 'notif-item lida';
+                    item.querySelector('small').innerHTML = 'Lida';
+                    atualizarContadorNotificacoes();
+                });
+            }
+            lista.appendChild(item);
+        });
+    } catch (e) {
+        lista.innerHTML = '<p class="page-subtitle">Erro de conexão.</p>';
+    }
+}
 
 async function verificarPerfil() {
     try {
@@ -200,6 +330,19 @@ async function carregarHistorico() {
                     </div>
                 </div>
             `;
+
+            if (ag.status === 'CONCLUIDO') {
+                const btnAvaliar = document.createElement('button');
+                btnAvaliar.className = 'mt-5';
+                btnAvaliar.textContent = '⭐ Avaliar Atendimento';
+                btnAvaliar.style.fontSize = '0.9rem';
+                btnAvaliar.addEventListener('click', () => {
+                    document.getElementById('modalHistorico').classList.add('hidden');
+                    abrirModalAvaliacao(ag.id);
+                });
+                card.appendChild(btnAvaliar);
+            }
+
             historicoLista.appendChild(card);
         });
     } catch (e) { historicoLista.innerHTML = "<p class='page-subtitle'>Erro ao carregar o histórico.</p>"; }

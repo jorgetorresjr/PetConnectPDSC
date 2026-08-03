@@ -15,6 +15,9 @@
     </div>
     <div class="nav-user-zone">
         <span><span id="userNameDisplay">Usuário</span> | Pet Sitter</span>
+        <button id="btnNotificacoes" class="btn-notif" title="Notificações">
+            🔔 <span id="notifBadge" class="notif-badge hidden">0</span>
+        </button>
         <button id="btnLogout" class="btn-danger">Sair</button>
     </div>
 </nav>
@@ -53,6 +56,17 @@
     <p id="solicitacoesMsg" class="page-subtitle">Carregando novas solicitações...</p>
     
     <div id="solicitacoesLista" class="card-grid">
+    </div>
+</div>
+
+<!-- Modal de Notificações -->
+<div id="modalNotificacoes" class="modal-overlay hidden">
+    <div class="modal-content">
+        <span id="fecharModalNotif" class="fechar">&times;</span>
+        <h3>🔔 Notificações</h3>
+        <div id="notifLista" class="mt-20">
+            <p class="page-subtitle">Carregando...</p>
+        </div>
     </div>
 </div>
 

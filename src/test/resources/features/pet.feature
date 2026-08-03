@@ -1,3 +1,4 @@
+@selenium
 Feature: Pet registration
 
   Scenario: Register a pet successfully

@@ -1,3 +1,4 @@
+@selenium
 Feature: User login
 
   Scenario: Successful login

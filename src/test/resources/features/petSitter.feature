@@ -1,3 +1,4 @@
+@selenium
 Feature: Pet sitter profile
 
   Scenario: Complete the pet sitter profile successfully

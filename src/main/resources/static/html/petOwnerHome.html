@@ -15,6 +15,9 @@
     </div>
     <div class="nav-user-zone">
         <span><span id="userNameDisplay">Usuário</span> | Tutor</span>
+        <button id="btnNotificacoes" class="btn-notif" title="Notificações">
+            🔔 <span id="notifBadge" class="notif-badge hidden">0</span>
+        </button>
         <button id="btnLogout" class="btn-danger">Sair</button>
     </div>
 </nav>
@@ -77,6 +80,42 @@
         <h3>📜 Histórico de Agendamentos</h3>
         <div id="historicoLista" class="mt-20">
             <p class="page-subtitle">Carregando histórico...</p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Notificações -->
+<div id="modalNotificacoes" class="modal-overlay hidden">
+    <div class="modal-content">
+        <span id="fecharModalNotif" class="fechar">&times;</span>
+        <h3>🔔 Notificações</h3>
+        <div id="notifLista" class="mt-20">
+            <p class="page-subtitle">Carregando...</p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Avaliação -->
+<div id="modalAvaliacao" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width:480px">
+        <span id="fecharModalAvaliacao" class="fechar">&times;</span>
+        <h2 class="mb-25">Avaliar Atendimento</h2>
+        <input type="hidden" id="avaliacaoAgendamentoId">
+        <label style="font-weight:600">Nota <span style="color:var(--subtitle);font-weight:400">(obrigatório)</span></label>
+        <div class="star-rating" id="starRating">
+            <button type="button" data-val="1">★</button>
+            <button type="button" data-val="2">★</button>
+            <button type="button" data-val="3">★</button>
+            <button type="button" data-val="4">★</button>
+            <button type="button" data-val="5">★</button>
+        </div>
+        <input type="hidden" id="avaliacaoNota" value="0">
+        <label style="font-weight:600;margin-top:10px;display:block">Comentário <span style="color:var(--subtitle);font-weight:400">(opcional)</span></label>
+        <textarea id="avaliacaoComentario" rows="3" placeholder="Descreva sua experiência..."></textarea>
+        <p id="avaliacaoMsg" style="color:var(--danger);font-size:0.9rem;min-height:20px"></p>
+        <div class="actions-group mt-20">
+            <button id="btnSubmitAvaliacao">Enviar Avaliação</button>
+            <button type="button" id="btnCancelarAvaliacao" class="btn-secondary">Cancelar</button>
         </div>
     </div>
 </div>

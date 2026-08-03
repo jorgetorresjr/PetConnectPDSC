@@ -12,6 +12,18 @@ document.addEventListener("DOMContentLoaded", async function () {
     const btnHistorico = document.getElementById("btnHistorico");
     
     if (btnHistorico) btnHistorico.addEventListener("click", () => window.location.href = "petSitterAppointmentHistory.html");
+
+    // Notificações
+    document.getElementById("btnNotificacoes")?.addEventListener("click", () => {
+        document.getElementById("modalNotificacoes").classList.remove("hidden");
+        carregarNotificacoesSitter();
+    });
+    document.getElementById("fecharModalNotif")?.addEventListener("click", () => {
+        document.getElementById("modalNotificacoes").classList.add("hidden");
+    });
+    document.getElementById("modalNotificacoes")?.addEventListener("click", (e) => {
+        if (e.target.id === "modalNotificacoes") document.getElementById("modalNotificacoes").classList.add("hidden");
+    });
     
     if (btnCriarPerfil) {
         btnCriarPerfil.addEventListener("click", () => {
@@ -95,4 +107,63 @@ document.addEventListener("DOMContentLoaded", async function () {
             lista.appendChild(card);
         });
     } catch (e) { document.getElementById("solicitacoesMsg").textContent = "Erro de conexão."; }
+
+    atualizarContadorNotificacoesSitter();
 });
+
+async function atualizarContadorNotificacoesSitter() {
+    try {
+        const res = await fetch(`${BASE_URL}/notifications/count`, {
+            headers: { "Authorization": "Bearer " + token }
+        });
+        if (res.ok) {
+            const data = await res.json();
+            const badge = document.getElementById("notifBadge");
+            if (badge) {
+                badge.textContent = data.naoLidas;
+                badge.classList.toggle("hidden", !data.possuiPendentes);
+            }
+        }
+    } catch (e) {}
+}
+
+async function carregarNotificacoesSitter() {
+    const lista = document.getElementById("notifLista");
+    try {
+        const res = await fetch(`${BASE_URL}/notifications`, {
+            headers: { "Authorization": "Bearer " + token }
+        });
+        if (!res.ok) { lista.innerHTML = '<p class="page-subtitle">Erro ao carregar notificações.</p>'; return; }
+
+        const notifs = await res.json();
+        if (notifs.length === 0) {
+            lista.innerHTML = '<p class="page-subtitle">Nenhuma notificação.</p>';
+            return;
+        }
+
+        lista.innerHTML = "";
+        notifs.forEach(n => {
+            const item = document.createElement("div");
+            item.className = "notif-item" + (n.lida ? " lida" : "");
+            item.innerHTML = `
+                <p>${n.mensagem}</p>
+                <small>${n.lida ? "Lida" : "<strong>Não lida</strong>"}</small>
+            `;
+            if (!n.lida) {
+                item.title = "Clique para marcar como lida";
+                item.addEventListener("click", async () => {
+                    await fetch(`${BASE_URL}/notifications/${n.id}/read`, {
+                        method: "PATCH",
+                        headers: { "Authorization": "Bearer " + token }
+                    });
+                    item.className = "notif-item lida";
+                    item.querySelector("small").innerHTML = "Lida";
+                    atualizarContadorNotificacoesSitter();
+                });
+            }
+            lista.appendChild(item);
+        });
+    } catch (e) {
+        lista.innerHTML = '<p class="page-subtitle">Erro de conexão.</p>';
+    }
+}
